@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from database import init_db, close_pool, get_pool
 from seed import seed_database
-from routers import alerts, compliance
+from routers import alerts, compliance, ratio
 
 load_dotenv()
 
@@ -38,6 +38,7 @@ app.include_router(alerts.router, prefix="/api")
 from routers import dashboard
 app.include_router(dashboard.router, prefix="/api")
 app.include_router(compliance.router, prefix="/api")
+app.include_router(ratio.router, prefix="/api")
 
 
 @app.get("/health")

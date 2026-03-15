@@ -79,6 +79,37 @@ export interface AuditEvent {
   message?: string
 }
 
+export interface StaffOnFloor {
+  id: string
+  name: string
+  role: string
+}
+
+export interface RoomStatus {
+  room_id: string
+  name: string
+  age_group: 'infant' | 'toddler' | 'preschool' | 'pre_k'
+  children_present: number
+  staff_present: number
+  required_ratio_staff: number
+  required_ratio_children: number
+  status: 'in_ratio' | 'warning' | 'out_of_ratio'
+  licensed_capacity: number
+  staff_on_floor: StaffOnFloor[]
+}
+
+export interface SubstituteOption {
+  id: string
+  name: string
+  phone: string | null
+  is_on_call: boolean
+}
+
+export interface CalloutResult {
+  substitute_options: SubstituteOption[]
+  draft_message: string
+}
+
 export const api = {
   getAlertCount: () => apiFetch<AlertCount>('/api/alerts/count'),
   getAlerts: (params?: { severity?: string; resolved?: boolean }) => {
@@ -92,6 +123,13 @@ export const api = {
   getDashboard: () => apiFetch<DashboardData>('/api/dashboard'),
   getComplianceStaff: () => apiFetch<StaffWithCerts[]>('/api/compliance/staff'),
   getComplianceReport: () => apiFetch<string>('/api/compliance/report'),
+  getRatioStatus: () => apiFetch<RoomStatus[]>('/api/ratio/current'),
+  reportCallout: (staff_id: string, date: string) =>
+    apiFetch<CalloutResult>('/api/ratio/callout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ staff_id, date }),
+    }),
   async *streamAudit(): AsyncGenerator<AuditEvent> {
     const res = await fetch('/api/compliance/audit/run', { method: 'POST' })
     if (!res.ok || !res.body) throw new Error('Audit stream failed')
