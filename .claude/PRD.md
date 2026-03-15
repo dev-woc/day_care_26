@@ -1,142 +1,131 @@
-# Product Requirements Document: Link-in-Bio Page Builder
+# ChildcareOS — Product Requirements Document
 
 ## 1. Executive Summary
 
-Link-in-Bio Page Builder is a self-hosted, multi-user Linktree alternative that enables users to create a personal landing page with their name, bio, avatar, and a curated list of links. Users select from layout-varying visual themes, receive a shareable public URL based on their chosen slug (e.g., `/cole`), and access a dedicated analytics dashboard tracking clicks per link over time.
+ChildcareOS is an agentic operations platform that acts as a 24/7 AI operations director for childcare centers. Unlike passive record-keeping tools (Brightwheel, Procare) that store data and wait for humans to act, ChildcareOS continuously monitors every dimension of a center — compliance, ratios, communications, and finances — and proactively surfaces alerts, generates documents, and takes autonomous action while the director is where they actually want to be: in the classroom with children.
 
-The application is built as a full-stack Next.js app deployed on Vercel, backed by Neon serverless Postgres with Neon Auth for authentication. The editor features a live preview with side-by-side layout on desktop and a toggle mode on mobile, with full drag-and-drop link reordering. Public pages are server-rendered for optimal SEO and social sharing.
+The platform's core differentiator is its agent layer: three specialized AI agents (Compliance, Ratio, Report) run continuously in the background and push prioritized, actionable intelligence to the director's command center. Every alert includes a one-click action. Every report is already written. Every potential violation is flagged before it becomes a problem.
 
-**MVP Goal:** Deliver a fully functional, production-ready link-in-bio platform across 4 sequential phases — from profile editing through theming, public URLs with SEO, and click analytics — with comprehensive E2E testing validating every user journey.
+**MVP Goal:** Deliver a fully functional five-screen web application — Dashboard, Compliance, Staff Ratios, Parent Reports, and Alerts — backed by a real PostgreSQL database and live Claude-powered agents, demonstrating the core value proposition to childcare center directors in a compelling live demo.
 
 ---
 
 ## 2. Mission
 
-**Mission Statement:** Provide creators and professionals with a beautiful, self-hosted link-in-bio page they fully control — no vendor lock-in, no premium paywalls for basic features, and complete ownership of their data and analytics.
+**Mission Statement:** Eliminate the administrative burden crushing childcare directors so they can lead from the classroom, not the office.
 
 **Core Principles:**
 
-1. **Simplicity first** — The editor should be intuitive enough that a user can create and publish their page in under 2 minutes.
-2. **Visual quality** — Public pages should look polished and professional out of the box, rivaling paid alternatives.
-3. **Performance** — Server-rendered public pages load fast, score well on Lighthouse, and render correctly for social media crawlers.
-4. **Self-service** — No admin intervention needed. Users sign up, build, publish, and track analytics independently.
-5. **Test-driven confidence** — Every user journey is validated with E2E tests using agent-browser. No feature ships without comprehensive test coverage.
+1. **Proactive over reactive** — Surface problems before they become violations, not after.
+2. **One-click action** — Every alert comes with a resolution action, never just information.
+3. **Agents do the work** — Directors review and approve; AI generates, monitors, and drafts.
+4. **Real-time truth** — Ratio status, compliance status, and enrollment are always current.
+5. **Built for directors, not technologists** — Clean, visual, opinionated UI with zero configuration required.
 
 ---
 
 ## 3. Target Users
 
-### Primary Persona: Content Creators & Professionals
+### Primary Persona: The Childcare Center Director
 
-- **Who:** Social media creators, freelancers, small business owners, developers, designers — anyone who needs a single link to share across platforms.
-- **Technical comfort:** Low to medium. They can fill out forms and pick themes but shouldn't need to write code or manage infrastructure.
-- **Key needs:**
-  - A single URL to put in their Instagram/TikTok/Twitter bio
-  - A page that looks professional without design skills
-  - Knowing which links get clicked and when
-  - Ability to quickly update links as their content/projects change
+**Profile:**
+- Age 30–55, typically a former early childhood educator promoted into administration
+- Manages a center with 20–80 enrolled children and 6–15 staff members
+- Responsible for licensing compliance, staff management, parent communication, and financial health
+- Low-to-moderate technical comfort; comfortable with smartphones and basic web apps
+- Currently uses a combination of spreadsheets, sticky notes, and manual calendar reminders for compliance tracking
 
-### Secondary Persona: Self-Hosters / Developers
+**Pain Points:**
+- **Compliance anxiety:** CPR certs, background checks, and state licenses tracked in spreadsheets — expiration discovered after the fact
+- **Ratio firefighting:** Staff call-outs create legal exposure; substitute coordination is manual and stressful
+- **Parent communication:** Parents expect daily updates; teachers don't have time to write them
+- **Financial opacity:** Most directors don't know their real break-even occupancy rate or whether they're on track
 
-- **Who:** Developers who want to run their own Linktree alternative rather than depend on a SaaS.
-- **Technical comfort:** High. They'll deploy to Vercel, configure Neon, and potentially customize themes.
-- **Key needs:**
-  - Full data ownership
-  - Open-source codebase they can fork and extend
-  - Clean, well-structured code they can understand and modify
+**The Reality:**
+- Directors spend 30–40% of their time on administrative tasks instead of being with children
+- 47% of early childhood educators reported being more burned out in 2025 than the prior year
+- Labor costs represent ~48% of revenue with razor-thin margins
+- Non-compliance with state licensing can result in fines or center closure
+
+### Secondary Persona: Owner-Operators
+
+Multi-site owners who need portfolio-level visibility across centers, with rollup metrics and cross-site staff sharing (post-MVP).
 
 ---
 
 ## 4. MVP Scope
 
-### In Scope
+### Core Functionality
 
-**Core Functionality:**
-- ✅ User registration with username/slug selection
-- ✅ Email/password authentication
-- ✅ Google OAuth authentication
-- ✅ Profile editor (name, bio, avatar URL)
-- ✅ Link management (add, remove, reorder via drag-and-drop)
-- ✅ Header and divider items between links
-- ✅ Live preview alongside editor
-- ✅ 4 layout-varying themes with instant preview
-- ✅ Slug-based public pages (`/<username>`)
-- ✅ OG meta tags for social sharing
-- ✅ Click tracking per link with timestamps
-- ✅ Analytics dashboard with click counts and time-series charts
-- ✅ Marketing landing page at `/`
+✅ Director Command Center dashboard with health score and top alerts
+✅ Compliance & Licensing Agent — cert tracking, audit runs, inspection reports
+✅ Staff Ratio Compliance Monitor — real-time room-by-room ratio status
+✅ Parent Daily Report Generator — Claude-written per-child narratives
+✅ Proactive Alerts Feed — prioritized, actionable alerts from all agents
+✅ Demo data seeder for Sunshine Learning Center (Orlando, FL)
+✅ SSE streaming for agent runs (compliance audit, report generation)
+✅ Staff call-out flow with substitute finder and draft message
 
-**Technical:**
-- ✅ Server-side rendering for public pages
-- ✅ Responsive design (mobile-first)
-- ✅ TypeScript strict mode throughout
-- ✅ Biome for linting and formatting
-- ✅ Vitest for unit testing
-- ✅ agent-browser for E2E testing of all user journeys
-- ✅ Basic rate limiting on API routes
-- ✅ Explicit save button (no auto-save)
+### Technical
 
-**Deployment:**
-- ✅ Vercel deployment
-- ✅ Neon serverless Postgres
-- ✅ Neon Auth integration
-- ✅ Environment-based configuration
+✅ React 19 + Vite frontend on port 3010
+✅ FastAPI Python backend on port 8000
+✅ PostgreSQL database with full schema
+✅ Claude Sonnet 4.6 integration via Anthropic SDK
+✅ Shadcn/ui component library with dark theme
+✅ Server-Sent Events for real-time agent streaming
 
-### Out of Scope
+### Out of Scope (Future Phases)
 
-- ❌ Admin panel / moderation tools
-- ❌ File upload for avatars (URL-only for MVP)
-- ❌ Custom domains per user
-- ❌ Embed support (YouTube, Spotify, etc.)
-- ❌ Monetization features (tipping, paid links)
-- ❌ Email notifications / transactional emails
-- ❌ Auto-save / draft vs published states
-- ❌ Link scheduling (show/hide by date)
-- ❌ Geographic analytics (IP-based location data)
-- ❌ Referrer tracking
-- ❌ Custom CSS / theme editor per user
-- ❌ Team/organization accounts
-- ❌ API access for third-party integrations
-- ❌ Mobile app
-- ❌ Bot protection beyond basic rate limiting
+❌ Multi-site / portfolio view for owner-operators
+❌ Real parent-facing mobile app or notification delivery
+❌ Actual email/SMS sending (MVP marks as "sent" without delivery)
+❌ Billing and tuition collection
+❌ Scheduling and shift management
+❌ State regulation change monitoring (agent stub only in MVP)
+❌ Authentication / multi-tenant user management
+❌ Background check submission integration
+❌ Third-party calendar integration
+❌ Mobile responsive design (MVP targets desktop 1280px+)
 
 ---
 
 ## 5. User Stories
 
-### Registration & Authentication
+**1. Compliance at a Glance**
+As a director, I want to see every staff member's certification status in one table with color-coded indicators, so that I never discover an expired certification during a state inspection.
+> *Example: Maria's CPR row shows amber "23 days" badge. James's continuing-ed row shows red "EXPIRED."*
 
-**US-1:** As a new user, I want to sign up with my email and choose a unique username, so that I get a personal URL like `/cole` for my link page.
-> *Example: User visits `/`, clicks "Get Started", enters name, email, password, and desired slug `cole`. System checks slug availability in real-time. On success, user lands on the editor.*
+**2. Automated Compliance Audit**
+As a director, I want to trigger a compliance audit with one click and have the AI review all certifications, so that I get a prioritized alert list without manually reviewing spreadsheets.
+> *Example: "Run Audit" button streams live progress — "Checking 9 staff members… 2 issues found" — then populates the alerts feed.*
 
-**US-2:** As a returning user, I want to log in with my email/password or Google account, so that I can quickly access my editor.
-> *Example: User clicks "Sign In", chooses "Continue with Google", authenticates via OAuth, and is redirected to their editor dashboard.*
+**3. Pre-Inspection Report**
+As a director, I want to export a compliance summary document in seconds before a state inspection, so that I can hand the inspector a clean, professional document without last-minute scrambling.
+> *Example: "Export Report" downloads a formatted document listing all staff certs, their status, and any outstanding issues.*
 
-### Profile Editing
+**4. Real-Time Ratio Monitoring**
+As a director, I want to see the current staff-to-child ratio for every room on one screen, so that I know immediately if I'm at risk of a ratio violation.
+> *Example: Toddler Room B shows amber "WATCH — 11 children / 2 staff, 1 call-out from violation."*
 
-**US-3:** As a logged-in user, I want to edit my name, bio, and avatar URL with a live preview, so that I can see exactly how my page will look before saving.
-> *Example: User types in the bio field "Designer & coffee enthusiast" and the preview panel on the right instantly updates to show the new bio text.*
+**5. Call-Out Response**
+As a director, I want the system to find my best available substitute and draft a contact message when a staff member calls out, so that I spend 30 seconds on coverage instead of 30 minutes.
+> *Example: Staff calls out at 6am. Director clicks "Report Call-Out," selects the staff member, and receives a ranked list of available subs with a pre-drafted text message.*
 
-**US-4:** As a logged-in user, I want to add, remove, and reorder links using drag-and-drop, so that I can organize my page the way I want.
-> *Example: User has 5 links. They grab the drag handle on "My Portfolio" and drag it from position 4 to position 1. The preview updates immediately. They click "Save" to persist the change.*
+**6. AI-Written Daily Parent Reports**
+As a director, I want Claude to write personalized daily updates for every child from existing check-in and meal data, so that parents receive warm, specific narratives every day without adding work for teachers.
+> *Example: "Emma had a wonderful morning! She dove right into the finger-painting activity and showed off her blue butterfly to everyone. She finished her full lunch and napped from 1:15–2:45pm."*
 
-**US-5:** As a logged-in user, I want to add section headers and dividers between my links, so that I can visually group related links.
-> *Example: User adds a header "Social Media" above their Twitter and Instagram links, and a divider before their "Projects" section.*
+**7. Actionable Alerts Feed**
+As a director, I want a prioritized feed of everything that needs my attention — compliance, ratios, enrollment, communication — with one-click resolution actions, so that nothing falls through the cracks.
+> *Example: Critical (red): "James's continuing education EXPIRED" → [View Cert]. Warning (amber): "Maria's CPR expires in 23 days" → [Send Reminder].*
 
-### Themes
+**8. Center Health Score**
+As a director, I want a single 0–100 health score for my center that reflects compliance, occupancy, and ratio status, so that I can assess overall center health in one glance.
+> *Example: Score of 87 with breakdown: compliance clean (+40), occupancy 81% (+24.3), all ratios OK (+30).*
 
-**US-6:** As a logged-in user, I want to pick from 4 visual themes and see the result instantly in the preview, so that I can choose the look that best represents me.
-> *Example: User clicks the "Colorful" theme thumbnail. The preview immediately switches to a vibrant gradient background with rounded, colorful link buttons. They try "Professional" next — the preview shifts to a clean, muted layout with serif typography.*
-
-### Public Pages
-
-**US-7:** As a visitor, I want to view someone's link page at their public URL and click their links, so that I can find their content.
-> *Example: Visitor opens `example.com/cole` in their browser. They see Cole's avatar, bio, and list of links rendered with the "Dark" theme. They click "My YouTube Channel" and are redirected to YouTube.*
-
-### Analytics
-
-**US-8:** As a logged-in user, I want to see how many times each of my links has been clicked and view click trends over time, so that I can understand what content resonates with my audience.
-> *Example: User navigates to their analytics dashboard. They see a bar chart showing "YouTube: 342 clicks, Portfolio: 128 clicks, Twitter: 89 clicks" and a line chart showing daily clicks over the past 30 days.*
+**Technical Story: Agent Streaming**
+As a developer, I want agent runs to stream progress via SSE so that the UI shows live feedback during long-running AI operations instead of a spinner with no feedback.
 
 ---
 
@@ -145,662 +134,546 @@ The application is built as a full-stack Next.js app deployed on Vercel, backed 
 ### High-Level Architecture
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                        Vercel                           │
-│  ┌───────────────────────────────────────────────────┐  │
-│  │                   Next.js App                     │  │
-│  │                                                   │  │
-│  │  ┌─────────────┐  ┌──────────┐  ┌─────────────┐  │  │
-│  │  │  SSR Public  │  │   API    │  │  SPA Editor  │  │  │
-│  │  │   Pages      │  │  Routes  │  │  + Dashboard │  │  │
-│  │  │  /<slug>     │  │ /api/*   │  │  /editor     │  │  │
-│  │  └─────────────┘  └──────────┘  └─────────────┘  │  │
-│  │                        │                          │  │
-│  └────────────────────────┼──────────────────────────┘  │
-│                           │                             │
-└───────────────────────────┼─────────────────────────────┘
-                            │
-                  ┌─────────┴─────────┐
-                  │   Neon Postgres   │
-                  │  + Neon Auth      │
-                  │  (Serverless)     │
-                  └───────────────────┘
+Browser (React + Vite)
+        │ REST + SSE
+FastAPI Backend (Python)
+   ├── Agent Layer (Claude Sonnet 4.6)
+   │     ├── ComplianceAgent
+   │     ├── RatioAgent
+   │     └── ReportAgent
+   └── REST API Routers
+        │ asyncpg / SQL
+PostgreSQL Database (Neon)
 ```
 
 ### Directory Structure
 
 ```
-link-in-bio-page-builder/
-├── src/
-│   ├── app/                          # Next.js App Router
-│   │   ├── (marketing)/              # Marketing/landing route group
-│   │   │   └── page.tsx              # Landing page at /
-│   │   ├── (auth)/                   # Auth route group
-│   │   │   ├── login/page.tsx
-│   │   │   └── signup/page.tsx
-│   │   ├── (dashboard)/              # Authenticated route group
-│   │   │   ├── editor/page.tsx       # Profile editor + live preview
-│   │   │   ├── analytics/page.tsx    # Analytics dashboard
-│   │   │   └── settings/page.tsx     # Account settings (slug change, etc.)
-│   │   ├── [slug]/page.tsx           # Public profile pages (SSR)
-│   │   ├── api/
-│   │   │   ├── auth/[...all]/route.ts  # Neon Auth handlers
-│   │   │   ├── profile/route.ts      # Profile CRUD
-│   │   │   ├── links/route.ts        # Link management
-│   │   │   ├── links/reorder/route.ts
-│   │   │   ├── click/route.ts        # Click tracking endpoint
-│   │   │   └── analytics/route.ts    # Analytics data
-│   │   ├── layout.tsx                # Root layout
-│   │   └── globals.css
-│   ├── components/
-│   │   ├── ui/                       # shadcn/ui components
-│   │   ├── editor/                   # Editor-specific components
-│   │   │   ├── profile-form.tsx
-│   │   │   ├── link-list.tsx
-│   │   │   ├── link-item.tsx
-│   │   │   ├── add-link-dialog.tsx
-│   │   │   └── theme-picker.tsx
-│   │   ├── preview/                  # Live preview components
-│   │   │   └── preview-panel.tsx
-│   │   ├── themes/                   # Theme layout components
-│   │   │   ├── minimal.tsx
-│   │   │   ├── dark.tsx
-│   │   │   ├── colorful.tsx
-│   │   │   └── professional.tsx
-│   │   ├── analytics/                # Analytics components
-│   │   │   ├── click-chart.tsx
-│   │   │   ├── top-links.tsx
-│   │   │   └── time-series.tsx
-│   │   └── marketing/                # Landing page components
-│   │       ├── hero.tsx
-│   │       └── features.tsx
-│   ├── lib/
-│   │   ├── auth.ts                   # Neon Auth server instance
-│   │   ├── db/
-│   │   │   ├── index.ts              # Drizzle client
-│   │   │   ├── schema.ts             # Drizzle schema definitions
-│   │   │   └── migrations/           # Drizzle migrations
-│   │   ├── rate-limit.ts             # Rate limiting utility
-│   │   └── utils.ts                  # Shared utilities
-│   ├── hooks/                        # Custom React hooks
-│   │   ├── use-profile.ts
-│   │   └── use-analytics.ts
-│   └── types/                        # Shared TypeScript types
-│       └── index.ts
-├── tests/
-│   ├── unit/                         # Vitest unit tests
+childcare-os/
+├── frontend/                    # React + Vite + Bun
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ui/              # Shadcn base components
+│   │   │   ├── dashboard/       # command-center, health-score, quick-stats
+│   │   │   ├── compliance/      # cert-tracker, cert-badge, inspection-report
+│   │   │   ├── ratio/           # ratio-monitor, room-card, callout-panel
+│   │   │   ├── reports/         # report-generator, report-card, send-panel
+│   │   │   └── alerts/          # alerts-feed, alert-item
+│   │   ├── pages/               # Dashboard, Compliance, Ratios, Reports, Alerts
 │   │   ├── lib/
-│   │   └── components/
-│   └── e2e/                          # agent-browser E2E tests
-│       ├── auth.test.ts
-│       ├── editor.test.ts
-│       ├── public-page.test.ts
-│       └── analytics.test.ts
-├── public/                           # Static assets
-├── drizzle.config.ts                 # Drizzle configuration
-├── biome.json                        # Biome linter/formatter config
-├── next.config.ts                    # Next.js configuration
-├── tailwind.config.ts
-├── tsconfig.json
-├── vitest.config.ts
-└── package.json
+│   │   │   ├── api.ts           # typed fetch + SSE wrappers
+│   │   │   └── utils.ts
+│   │   ├── App.tsx              # Router + sidebar layout
+│   │   └── main.tsx
+│   ├── vite.config.ts           # port 3010
+│   └── package.json
+├── agent/                       # Python FastAPI + Agents
+│   ├── main.py                  # FastAPI app + CORS
+│   ├── database.py              # asyncpg connection pool
+│   ├── models.py                # Pydantic models
+│   ├── seed.py                  # Demo data seeder
+│   ├── agents/
+│   │   ├── compliance_agent.py
+│   │   ├── ratio_agent.py
+│   │   └── report_agent.py
+│   ├── routers/
+│   │   ├── dashboard.py
+│   │   ├── compliance.py
+│   │   ├── ratio.py
+│   │   ├── reports.py
+│   │   └── alerts.py
+│   └── pyproject.toml
+├── .env                         # copied from ../../.env
+└── README.md
 ```
 
 ### Key Design Patterns
 
-1. **Route Groups** — Use Next.js route groups `(marketing)`, `(auth)`, `(dashboard)` to organize layouts without affecting URL structure.
-2. **Server Components by default** — All pages and layouts are React Server Components unless they need interactivity. Client Components are used only in the editor, theme picker, and analytics charts.
-3. **Server Actions for mutations** — Use Next.js Server Actions for profile saves, link CRUD, and settings changes. API routes for click tracking (called from public pages) and analytics data fetching.
-4. **Optimistic UI** — The editor preview updates instantly on the client; the save button persists to the database.
-5. **SSR for public pages** — The `[slug]` dynamic route fetches profile data server-side and renders the full HTML with OG meta tags.
+- **Agent-first:** Business logic lives in agents; routers are thin wrappers
+- **SSE for long ops:** All multi-step agent runs stream progress events; no polling
+- **Database as source of truth:** Agents read from and write alerts back to DB; no in-memory state
+- **Seed-on-empty:** Database auto-seeds Sunshine Learning Center on first startup if centers table is empty
+- **Pydantic everywhere:** All API request/response shapes are typed Pydantic models
 
 ---
 
 ## 7. Features
 
-### 7.1 Marketing Landing Page
+### 7.1 Director Command Center (Dashboard)
 
-**Route:** `/`
+**Purpose:** Single-glance center status. Director opens this first every morning.
 
-A public homepage that explains the product and drives signups.
+**Components:**
+- **Health Score Ring** — circular progress 0–100, color transitions green→amber→red
+  - Formula: `(no_critical_alerts ? 40 : 0) + (occupancy_pct / 100 * 30) + (all_ratios_ok ? 30 : 0)`
+- **Quick Stats Row** — Today's enrollment vs licensed capacity, active alerts count by severity, staff on duty vs needed, weekly revenue vs target
+- **Top Alerts Preview** — First 3 unresolved alerts by severity with one-click action buttons
+- **Greeting** — Personalized: "Good morning, Sarah. Here's your center status."
+- **Auto-refresh:** Every 60 seconds
 
-- Hero section with tagline, description, and CTA buttons ("Get Started" / "Sign In")
-- Brief feature highlights (themes, analytics, custom URL)
-- Example preview showing what a link page looks like
-- Footer with minimal links
+### 7.2 Compliance & Licensing Agent
 
-### 7.2 Authentication
+**Purpose:** Eliminates compliance anxiety; removes the "I forgot" failure mode.
 
-**Routes:** `/login`, `/signup`
+**Components:**
+- **Cert Tracker Table** — Staff rows × Cert columns (CPR/First Aid, Background Check, State License, Continuing Ed, Food Handler)
+- **Cert Badge** — Color-coded: green (current), amber (expiring ≤60 days with day count), red (EXPIRED)
+- **Run Audit Button** — Triggers ComplianceAgent via SSE stream; shows live progress and alert count
+- **Export Report Button** — Downloads pre-inspection readiness report as formatted text
+- **Filter** — All Staff / Issues Only toggle
 
-Powered by Neon Auth (built on Better Auth).
+**Agent behavior:**
+- Loads all staff + certifications from DB
+- Calls Claude with COMPLIANCE_AUDIT_PROMPT including state-specific requirements
+- Parses JSON response into Alert objects; deduplicates by staff_id + cert_type + severity
+- Auto-runs on server startup if no compliance alerts exist
 
-- **Signup flow:**
-  1. User enters display name, email, password, and desired username/slug
-  2. Real-time slug availability check (debounced API call)
-  3. Slug validation: lowercase alphanumeric + hyphens, 3-30 characters, no reserved words
-  4. On success → redirect to `/editor`
-- **Login flow:**
-  1. Email/password form OR "Continue with Google" button
-  2. On success → redirect to `/editor`
-- **Reserved slugs:** `login`, `signup`, `editor`, `analytics`, `settings`, `api`, `admin`, `about`, `help`, etc.
+### 7.3 Staff Ratio Compliance Monitor
 
-### 7.3 Profile Editor + Live Preview
+**Purpose:** Legal compliance. One missed ratio violation can result in a citation.
 
-**Route:** `/editor`
+**Components:**
+- **Room Grid** — Card per room showing: room name, age group, children present, staff present, required ratio, status badge
+- **Status Badge** — `IN RATIO` (green) / `WATCH` (amber) / `OUT OF RATIO` (red)
+- **Capacity Bar** — Visual progress bar of current children vs licensed capacity
+- **Report Call-Out Modal** — Select staff member → see top 3 available substitutes → pre-drafted contact message
+- **Auto-refresh:** Every 30 seconds
 
-The core editing experience for building a link page.
+**Ratio requirements (Florida):**
+| Age Group | Ratio |
+|-----------|-------|
+| Infant (0–12 mo) | 1:4 |
+| Toddler (12–24 mo) | 1:6 |
+| Preschool (2–3 yr) | 1:11 |
+| Pre-K (4–5 yr) | 1:20 (VPK: 1:10) |
 
-**Editor Panel (left side on desktop):**
-- **Profile section:**
-  - Display name (text input, max 50 chars)
-  - Bio (textarea, max 160 chars, with character counter)
-  - Avatar URL (text input with URL validation, small preview thumbnail)
-- **Links section:**
-  - List of current links with drag handles (dnd-kit)
-  - Each link item shows: drag handle, title, URL, delete button
-  - "Add Link" button opens inline form (title + URL fields)
-  - "Add Header" button adds a text header item
-  - "Add Divider" button adds a visual divider item
-  - Items are sortable via drag-and-drop
-- **Save button** at the bottom — disabled when no changes, shows loading state during save, success/error feedback via toast notification
+**Status logic:**
+- `out_of_ratio`: `staff_present < ceil(children_present / max_ratio)`
+- `warning`: currently in ratio but one staff absence would cause violation
+- `in_ratio`: compliant with buffer
 
-**Preview Panel (right side on desktop):**
-- Renders the public page exactly as it will appear
-- Updates in real-time as the user types/reorders (client-side state, not DB)
-- Displayed inside a phone-frame mockup for context
-- Shows the currently selected theme
+### 7.4 Parent Daily Report Generator
 
-**Layout Modes:**
-- **Desktop (≥1024px):** Side-by-side with resizable panels. Toggle buttons in toolbar to: show both panels, show editor only, show preview only.
-- **Mobile (<1024px):** Tab toggle between "Edit" and "Preview" views.
+**Purpose:** Parents get personalized daily updates; teachers spend zero time writing.
 
-### 7.4 Theme System
+**Components:**
+- **Generate All Button** — Triggers ReportAgent for all checked-in children via SSE stream
+- **Live Progress List** — "Generating Emma's report… ✓" streaming line-by-line
+- **Report Cards** — Child name, mood emoji, narrative preview, sent/unsent status
+- **Edit Mode** — Inline textarea to modify narrative before sending
+- **Send / Send All** — Marks sent_at timestamp (delivery is simulated in MVP)
 
-**Accessible from:** Theme picker in the editor (above or within the editor panel)
+**Agent behavior:**
+- Loads child record, attendance, meal records, activity logs from DB
+- Calls Claude with DAILY_REPORT_PROMPT including child-specific context
+- Returns warm 2–3 sentence narrative; skips children with no attendance record
 
-4 themes that vary in both visual style and layout structure:
+### 7.5 Proactive Alerts Feed
 
-| Theme | Vibe | Layout Notes |
-|---|---|---|
-| **Minimal** | Clean, white/light gray, sans-serif, lots of whitespace | Centered single-column, simple rectangular link buttons, small avatar |
-| **Dark** | Dark backgrounds, light text, neon/accent colors, modern feel | Centered column, rounded pill-shaped link buttons, larger avatar with glow effect |
-| **Colorful** | Vibrant gradients, playful, rounded shapes, bold typography | Wider card-based links, avatar with colored border ring, gradient background |
-| **Professional** | Muted tones, serif headings, structured, business-card feel | Two-column layout on desktop (avatar/bio left, links right), subtle shadows, traditional buttons |
+**Purpose:** Unified actionable inbox for everything the agents surface.
 
-**Theme Picker UI:**
-- Horizontal row of theme thumbnail cards
-- Clicking a theme instantly updates the preview panel
-- Selected theme is visually highlighted
-- Theme selection is saved with the profile
-
-### 7.5 Public Pages + SEO
-
-**Route:** `/[slug]` (dynamic, server-rendered)
-
-- Fetches user profile, links, and theme from the database at request time
-- Renders the full page server-side with the selected theme component
-- Injects OG meta tags into `<head>`:
-  - `og:title` → User's display name
-  - `og:description` → User's bio
-  - `og:image` → User's avatar URL (or a generated fallback)
-  - `og:url` → Full canonical URL
-  - `twitter:card` → `summary`
-- Each link is a clickable `<a>` tag that:
-  1. Fires a click-tracking request to `/api/click` (via `navigator.sendBeacon` or fetch)
-  2. Then navigates to the target URL
-- Returns 404 for non-existent slugs with a friendly "Page not found" message
-
-### 7.6 Click Analytics
-
-**Tracking endpoint:** `POST /api/click`
-
-- Accepts: `{ linkId: string }`
-- Records: link ID, timestamp, (IP hash for rate limiting — not stored for analytics)
-- Rate limited: max 1 click per link per IP per 10 seconds (prevent spam)
-
-**Dashboard route:** `/analytics`
-
-- **Summary cards:** Total clicks (all time), clicks this week, number of active links
-- **Top links table:** Ranked list of links by total clicks, showing title, URL, click count
-- **Time-series chart:** Line chart showing total clicks per day over the last 30 days
-  - Toggle between 7-day / 30-day / 90-day views
-  - Uses a lightweight chart library (e.g., Recharts, which works well with shadcn)
-- **Per-link breakdown:** Expandable rows in the top links table showing that link's daily clicks
+**Components:**
+- **Grouped Sections** — Critical / Warnings / Info, ordered by severity then timestamp
+- **Alert Item** — Severity icon + colored left border, title, body text, relative timestamp, action button
+- **Action Button** — Label from alert record (e.g., "Send Reminder", "View Cert", "Contact Family")
+- **Resolve Button** — Dismisses alert, moves to Resolved tab
+- **Filter Tabs** — All / Critical / Warnings / Info / Resolved
+- **Empty State** — Checkmark + "No active alerts" when all resolved
 
 ---
 
 ## 8. Technology Stack
 
-### Core Framework
+### Frontend
 | Technology | Version | Purpose |
-|---|---|---|
-| **Next.js** | 15.x | Full-stack React framework (App Router, SSR, API Routes) |
-| **React** | 19.x | UI library |
-| **TypeScript** | 5.x | Type safety (strict mode) |
+|------------|---------|---------|
+| React | 19 | UI framework |
+| Vite | Latest | Build tool + dev server (port 3010) |
+| Bun | Latest | Runtime + package manager |
+| TypeScript | Latest | Type safety |
+| Tailwind CSS | v3 | Utility-first styling |
+| Shadcn/ui | Latest | Component library (dark theme, slate base) |
+| React Router | v6 | Client-side routing |
+| Recharts | Latest | Dashboard charts |
+| Framer Motion | Latest | Entrance animations |
+| Lucide React | Latest | Icons |
 
-### Styling & UI
-| Technology | Purpose |
-|---|---|
-| **Tailwind CSS** 4.x | Utility-first CSS framework |
-| **shadcn/ui** | Accessible, customizable component library |
-| **CSS Transitions** | Animations (no extra motion libraries) |
+### Backend
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Python | 3.11+ | Language |
+| FastAPI | Latest | API framework |
+| uv | Latest | Package manager |
+| uvicorn | Latest | ASGI server |
+| asyncpg | Latest | Async PostgreSQL driver |
+| Anthropic SDK | Latest | Claude API client |
+| Pydantic | v2 | Request/response validation |
+| python-dotenv | Latest | Environment config |
 
-### Database & Auth
-| Technology | Purpose |
-|---|---|
-| **Neon** | Serverless Postgres (database hosting) |
-| **Neon Auth** | Managed authentication (Better Auth-based) |
-| **@neondatabase/auth** | Neon Auth SDK for Next.js |
-| **Drizzle ORM** | Type-safe database queries and migrations |
-| **drizzle-kit** | Schema migration tooling |
-
-### Key Libraries
-| Library | Purpose |
-|---|---|
-| **@dnd-kit/core** + **@dnd-kit/sortable** | Drag-and-drop link reordering |
-| **Recharts** | Charts for analytics dashboard |
-| **zod** | Runtime schema validation (forms, API inputs) |
-
-### Dev Tooling
-| Tool | Purpose |
-|---|---|
-| **Biome** | Linting + formatting (replaces ESLint + Prettier) |
-| **Vitest** | Unit testing |
-| **agent-browser** | E2E testing (Playwright-based CLI) |
-
-### Deployment
+### Infrastructure
 | Service | Purpose |
-|---|---|
-| **Vercel** | Hosting, CI/CD, edge functions |
-| **Neon** | Managed Postgres (serverless, auto-scaling) |
+|---------|---------|
+| PostgreSQL (Neon) | Primary database |
+| Claude Sonnet 4.6 (`claude-sonnet-4-6`) | Agent LLM |
 
 ---
 
 ## 9. Security & Configuration
 
-### Authentication & Authorization
+### Environment Variables
 
-- **Neon Auth** handles all authentication flows:
-  - Email/password registration and login
-  - Google OAuth (using Neon Auth's built-in Google credentials for dev, custom credentials for production)
-  - Session management via signed cookies (cached for 5 minutes by default)
-- **Authorization:** Middleware protects `/editor`, `/analytics`, `/settings` routes — redirects to `/login` if unauthenticated
-- **Data isolation:** All queries filter by the authenticated user's ID. Users can only read/write their own profile and links.
+```bash
+# Required
+ANTHROPIC_API_KEY=     # Claude API key
+POSTGRES_URL=          # PostgreSQL connection string (Neon or local)
 
-### Rate Limiting
-
-- **API routes:** Simple in-memory rate limiting (or Vercel KV if needed)
-  - `/api/click`: 60 requests/minute per IP
-  - `/api/profile`, `/api/links`: 30 requests/minute per user
-  - `/api/auth/*`: 10 requests/minute per IP (login/signup)
-- **Click deduplication:** Ignore duplicate clicks on the same link from the same IP within 10 seconds
-
-### Configuration (Environment Variables)
-
-```env
-# Neon Database
-DATABASE_URL=                    # Neon Postgres connection string
-
-# Neon Auth
-NEON_AUTH_BASE_URL=              # Neon Auth endpoint URL
-NEON_AUTH_COOKIE_SECRET=         # Secret for signing session cookies
-
-# Google OAuth (production)
-GOOGLE_CLIENT_ID=                # Google OAuth client ID
-GOOGLE_CLIENT_SECRET=            # Google OAuth client secret
-
-# App
-NEXT_PUBLIC_APP_URL=             # Public app URL (e.g., https://yourdomain.com)
+# Optional
+BACKEND_PORT=8000      # FastAPI server port (default: 8000)
+NODE_ENV=development   # Development/production mode
 ```
 
-### Security Scope
+**Note:** Copy `.env` from `../../.env`. Do not modify or commit env files.
+
+### Configuration
+- Frontend dev server: **port 3010** (3000 is reserved)
+- Backend server: **port 8000**
+- CORS: Backend allows requests from `http://localhost:3010`
+- Frontend API base URL: `VITE_API_URL` env var, defaults to `http://localhost:8000`
+
+### Security Scope (MVP)
 
 **In scope:**
-- ✅ Input sanitization (XSS prevention on bio, link titles/URLs)
-- ✅ URL validation for links (must be valid HTTP/HTTPS URLs)
-- ✅ Slug validation (alphanumeric + hyphens only)
-- ✅ CSRF protection (built into Neon Auth / Next.js)
-- ✅ Rate limiting on all API endpoints
+- Environment variable–based secret management (no secrets in code)
+- SQL parameterization via asyncpg (no string interpolation in queries)
+- Input validation via Pydantic on all API endpoints
 
-**Out of scope for MVP:**
-- ❌ Content moderation / link scanning
-- ❌ Two-factor authentication
-- ❌ IP allowlisting
-- ❌ Advanced bot protection (CAPTCHA, etc.)
+**Out of scope (MVP):**
+- Authentication and session management
+- Multi-tenant data isolation
+- HTTPS / TLS termination
+- Rate limiting
+- Audit logging
 
 ---
 
-## 10. Database Schema
+## 10. API Specification
 
-### Tables
+### Dashboard
 
-```sql
--- Users table is managed by Neon Auth (neon_auth schema)
--- It provides: id, email, name, image, created_at, updated_at
-
--- Profiles (extends Neon Auth user)
-CREATE TABLE profiles (
-  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id       TEXT NOT NULL UNIQUE REFERENCES neon_auth.users(id) ON DELETE CASCADE,
-  slug          TEXT NOT NULL UNIQUE,
-  display_name  TEXT NOT NULL DEFAULT '',
-  bio           TEXT NOT NULL DEFAULT '',
-  avatar_url    TEXT NOT NULL DEFAULT '',
-  theme         TEXT NOT NULL DEFAULT 'minimal',
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE UNIQUE INDEX idx_profiles_slug ON profiles(slug);
-CREATE INDEX idx_profiles_user_id ON profiles(user_id);
-
--- Link items (links, headers, dividers)
-CREATE TABLE link_items (
-  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  profile_id    UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
-  type          TEXT NOT NULL DEFAULT 'link',  -- 'link' | 'header' | 'divider'
-  title         TEXT NOT NULL DEFAULT '',
-  url           TEXT NOT NULL DEFAULT '',       -- empty for headers/dividers
-  sort_order    INTEGER NOT NULL DEFAULT 0,
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX idx_link_items_profile_id ON link_items(profile_id);
-
--- Click events
-CREATE TABLE click_events (
-  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  link_item_id  UUID NOT NULL REFERENCES link_items(id) ON DELETE CASCADE,
-  clicked_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX idx_click_events_link_item_id ON click_events(link_item_id);
-CREATE INDEX idx_click_events_clicked_at ON click_events(clicked_at);
 ```
-
-### Drizzle Schema (TypeScript)
-
-The above SQL will be represented as Drizzle schema definitions in `src/lib/db/schema.ts`, using `pgTable`, with proper TypeScript types inferred via `InferSelectModel` and `InferInsertModel`.
-
----
-
-## 11. API Specification
-
-### Profile
-
-**GET `/api/profile`** — Get current user's profile
-- Auth: Required
-- Response: `{ profile: Profile, links: LinkItem[] }`
-
-**PUT `/api/profile`** — Update current user's profile
-- Auth: Required
-- Body: `{ displayName: string, bio: string, avatarUrl: string, theme: string }`
-- Validation: Zod schema
-- Response: `{ profile: Profile }`
-
-### Links
-
-**POST `/api/links`** — Add a new link item
-- Auth: Required
-- Body: `{ type: 'link' | 'header' | 'divider', title?: string, url?: string }`
-- Response: `{ link: LinkItem }`
-
-**DELETE `/api/links/[id]`** — Remove a link item
-- Auth: Required
-- Response: `{ success: true }`
-
-**PUT `/api/links/reorder`** — Reorder all link items
-- Auth: Required
-- Body: `{ items: { id: string, sortOrder: number }[] }`
-- Response: `{ success: true }`
-
-### Click Tracking
-
-**POST `/api/click`** — Record a link click (called from public pages)
-- Auth: None (public)
-- Body: `{ linkId: string }`
-- Rate limited: 60/min per IP, 10-second dedup per link per IP
-- Response: `{ success: true }`
-
-### Analytics
-
-**GET `/api/analytics`** — Get analytics for current user's links
-- Auth: Required
-- Query params: `?period=7d|30d|90d`
-- Response:
-```json
-{
-  "summary": {
-    "totalClicks": 1234,
-    "clicksThisWeek": 89,
-    "activeLinks": 8
+GET /api/dashboard
+Response: {
+  health_score: number,           // 0-100
+  enrollment: {
+    enrolled: number,
+    licensed_capacity: number,
+    occupancy_pct: number
   },
-  "topLinks": [
-    { "id": "...", "title": "YouTube", "url": "...", "clicks": 342 }
-  ],
-  "timeSeries": [
-    { "date": "2026-02-19", "clicks": 45 },
-    { "date": "2026-02-20", "clicks": 52 }
-  ]
+  alerts_summary: {
+    critical: number,
+    warning: number,
+    info: number
+  },
+  staff_status: {
+    scheduled_today: number,
+    checked_in: number,
+    needed_for_current_enrollment: number
+  },
+  top_alerts: Alert[],            // first 3 unresolved by severity
+  director_name: string
 }
 ```
 
-### Slug Availability
+### Compliance
 
-**GET `/api/slug/check?slug=cole`** — Check if slug is available
-- Auth: None (used during signup)
-- Response: `{ available: boolean }`
+```
+GET /api/compliance/staff
+Response: StaffWithCerts[]
+// Each: { staff_id, name, role, certifications: [{ type, expiry, status, days_until_expiry }] }
+
+POST /api/compliance/audit/run
+Response: SSE stream
+// Events: { event: "checking", staff_name: "..." }
+//         { event: "alert", severity: "...", message: "..." }
+//         { event: "complete", alerts_generated: number }
+
+GET /api/compliance/report
+Response: string (markdown text — download as .txt)
+
+POST /api/compliance/certifications/{cert_id}
+Body: { expiry_date: string, status: "current" | "expiring_soon" | "expired" }
+Response: { success: true }
+```
+
+### Ratios
+
+```
+GET /api/ratio/current
+Response: RoomStatus[]
+// Each: {
+//   room_id, name, age_group,
+//   children_present, staff_present,
+//   required_ratio_staff, required_ratio_children,
+//   status: "in_ratio" | "warning" | "out_of_ratio",
+//   licensed_capacity
+// }
+
+POST /api/ratio/callout
+Body: { staff_id: string, date: string }
+Response: {
+  substitute_options: [{ name, phone, is_on_call, availability_note }],
+  draft_message: string
+}
+```
+
+### Reports
+
+```
+GET /api/reports/today
+Response: ReportStatus[]
+// Each: { child_id, name, room_name, report_status: "generated"|"pending"|"sent",
+//         narrative: string|null, sent_at: string|null, mood: string|null }
+
+POST /api/reports/generate
+Body: { child_ids: string[] | "all" }
+Response: SSE stream
+// Events: { event: "generating", child_name: "...", child_id: "..." }
+//         { event: "complete", report_id: "...", child_id: "...", narrative: "..." }
+//         { event: "done", total: number }
+
+POST /api/reports/{report_id}/send
+Response: { sent_to: string, sent_at: string }
+```
+
+### Alerts
+
+```
+GET /api/alerts?severity=critical|warning|info&resolved=false
+Response: Alert[]
+// Each: { id, severity, category, title, body, action_label,
+//         action_url, is_resolved, created_at, resolved_at }
+
+POST /api/alerts/{alert_id}/resolve
+Response: { resolved_at: string }
+
+POST /api/agents/compliance/run
+Response: SSE stream (same format as POST /api/compliance/audit/run)
+```
+
+### Utility
+
+```
+POST /api/seed
+Response: { seeded: true, message: "Sunshine Learning Center created" }
+
+GET /health
+Response: { status: "ok" }
+```
+
+---
+
+## 11. Data Model
+
+```sql
+centers        (id, name, licensed_capacity, state, license_number, director_name, created_at)
+rooms          (id, center_id, name, age_group, licensed_capacity, required_ratio_staff, required_ratio_children)
+staff          (id, center_id, name, role, email, phone, hire_date, is_active, is_on_call)
+certifications (id, staff_id, cert_type, issued_date, expiry_date, status, document_url)
+children       (id, center_id, room_id, first_name, last_name, date_of_birth, enrollment_status,
+                parent_name, parent_email, parent_phone, subsidy_type)
+attendance     (id, child_id, date, check_in_time, check_out_time, is_present)
+staff_attendance (id, staff_id, room_id, date, clock_in, clock_out, is_present)
+daily_reports  (id, child_id, date, narrative, meals, nap_start, nap_end, mood, activities, sent_at)
+alerts         (id, center_id, severity, category, title, body, action_label, action_url,
+                is_resolved, created_at, resolved_at)
+```
 
 ---
 
 ## 12. Success Criteria
 
-### MVP Success Definition
+### MVP Definition of Done
 
-The MVP is complete when a user can sign up, build a link page with a chosen theme, share their public URL, and view click analytics — all validated by passing E2E tests covering every user journey.
+The MVP is successful when a live demo can be run front-to-back without errors, demonstrating clear AI-driven value at each step.
 
 ### Functional Requirements
 
-- ✅ User can sign up with email/password and choose a unique slug
-- ✅ User can sign in with Google OAuth
-- ✅ User can edit display name, bio, and avatar URL
-- ✅ User can add, remove, and reorder links via drag-and-drop
-- ✅ User can add section headers and dividers
-- ✅ User can select from 4 themes with instant live preview
-- ✅ Editor shows side-by-side layout on desktop with toggle options
-- ✅ Editor shows toggle mode on mobile
-- ✅ Saving profile persists all changes to database
-- ✅ Public page at `/<slug>` renders with selected theme (SSR)
-- ✅ Public page includes correct OG meta tags
-- ✅ Clicking a link on the public page tracks the click
-- ✅ Analytics dashboard shows click counts per link
-- ✅ Analytics dashboard shows time-series chart (7d/30d/90d)
-- ✅ Marketing landing page exists at `/`
-- ✅ All protected routes redirect to login when unauthenticated
-- ✅ Rate limiting prevents abuse on API endpoints
+✅ Dashboard loads with real database data — health score, enrollment, alerts, staff status
+✅ Compliance page shows all staff with color-coded certification status
+✅ Compliance audit agent calls Claude and generates alerts correctly
+✅ Ratio monitor shows live room status with correct compliance calculation
+✅ Call-out flow identifies a substitute and generates a draft message
+✅ Report generator uses Claude to write personalized per-child narratives
+✅ SSE streaming works for both audit and report generation — live progress visible
+✅ Alerts feed shows all agent-generated alerts grouped by severity with resolve actions
+✅ Demo scenario plays out cleanly on first load (Maria warning, James critical, Toddler Room B watch)
+✅ Database resets cleanly via `POST /api/seed`
 
 ### Quality Indicators
 
-- TypeScript strict mode with zero type errors
-- Biome passes with zero lint/format warnings
-- Vitest unit test coverage on all utility functions and API logic
-- agent-browser E2E tests pass for every user journey
-- Lighthouse performance score ≥ 90 on public pages
-- All pages responsive from 320px to 1920px
+- No console errors on any of the 5 pages
+- Health score calculation produces ~87/100 with demo data
+- All SSE streams complete without hanging
+- Dark theme consistent across all pages (no light-mode artifacts)
+- Tested on Chrome and Safari at 1280px and 1440px
 
-### User Experience Goals
+### UX Goals
 
-- Signup-to-published page in under 2 minutes
-- Theme switching feels instant (no loading states)
-- Drag-and-drop reordering is smooth and intuitive
-- Public page loads in under 1 second (server-rendered)
+- Director understands the health score without explanation
+- Alert actions require exactly one click to trigger
+- Report generation streaming feels alive (not a static spinner)
+- Compliance table is scannable in under 10 seconds
 
 ---
 
 ## 13. Implementation Phases
 
-### Phase 1: Profile Editor + Live Preview
+### Phase 1: Foundation (Setup + Database)
+**Goal:** Both servers running with populated database and health check passing.
 
-**Goal:** Users can sign up, log in, and build their link page with a live preview.
+Deliverables:
+✅ Vite frontend running on port 3010
+✅ Tailwind CSS + Shadcn/ui dark theme configured
+✅ FastAPI backend running on port 8000 with CORS
+✅ PostgreSQL schema created (all 9 tables)
+✅ Seed script creates Sunshine Learning Center with all demo scenarios
+✅ Auto-seed on empty database
 
-**Deliverables:**
-- ✅ Project scaffolding (Next.js + Tailwind + shadcn/ui + Biome + Vitest)
-- ✅ Neon database setup + Drizzle schema + migrations
-- ✅ Neon Auth integration (email/password + Google OAuth)
-- ✅ Signup page with slug selection and real-time availability check
-- ✅ Login page (email/password + Google OAuth)
-- ✅ Auth middleware protecting dashboard routes
-- ✅ Profile editor form (name, bio, avatar URL)
-- ✅ Link management (add, remove, reorder with dnd-kit)
-- ✅ Header and divider support
-- ✅ Live preview panel (default "Minimal" theme)
-- ✅ Side-by-side layout (desktop) with editor-only/preview-only toggles
-- ✅ Toggle mode (mobile)
-- ✅ Explicit save button with toast feedback
-- ✅ Unit tests for validation logic, API handlers
-- ✅ E2E tests: signup flow, login flow, profile editing, link CRUD, drag-and-drop reorder
-
-**Validation:**
-- User can sign up, add 5 links + 1 header + 1 divider, reorder them, save, refresh, and see persisted data
-- Preview updates in real-time without saving
-- All E2E tests pass via agent-browser
+**Validation:** `GET /health` returns 200; `GET /api/dashboard` returns seeded data.
 
 ---
 
-### Phase 2: Theme System
+### Phase 2: Backend API Layer
+**Goal:** All API endpoints implemented and returning correct data.
 
-**Goal:** Users can choose from 4 distinct, layout-varying themes with instant preview.
+Deliverables:
+✅ Pydantic models for all data types
+✅ `GET /api/dashboard` — aggregated health score, enrollment, alerts, staff
+✅ `GET /api/compliance/staff` — staff with computed cert statuses
+✅ `GET /api/ratio/current` — room ratio status from live attendance
+✅ `POST /api/ratio/callout` — substitute finder
+✅ `GET /api/reports/today` — report status per child
+✅ `GET /api/alerts` — filtered, sorted alert feed
+✅ `POST /api/alerts/{id}/resolve`
 
-**Deliverables:**
-- ✅ 4 theme components: Minimal, Dark, Colorful, Professional
-- ✅ Each theme has its own layout structure and visual style
-- ✅ Theme picker UI with thumbnail previews
-- ✅ Instant theme switching in the live preview
-- ✅ Theme selection persisted to database
-- ✅ All themes responsive (320px – 1920px)
-- ✅ Smooth CSS transitions between themes
-- ✅ Unit tests for theme rendering logic
-- ✅ E2E tests: theme selection, preview updates, persistence after save and reload
-
-**Validation:**
-- Switching between all 4 themes updates the preview instantly
-- Theme persists after save → reload
-- Each theme looks correct and distinct on mobile and desktop
-- All E2E tests pass via agent-browser
+**Validation:** All endpoints return correct data shapes; Postman/curl tests pass.
 
 ---
 
-### Phase 3: Public URLs + SEO
+### Phase 3: Agent Layer
+**Goal:** All three agents running, calling Claude, and persisting results.
 
-**Goal:** Each user gets a public page at `/<slug>` with proper SEO and social sharing support.
+Deliverables:
+✅ ComplianceAgent — loads staff/certs, calls Claude, saves alerts, deduplicates
+✅ `POST /api/compliance/audit/run` — SSE stream with live progress
+✅ ReportAgent — loads child data, calls Claude, saves narrative to daily_reports
+✅ `POST /api/reports/generate` — SSE stream per child
+✅ RatioAgent — calculates ratio status, creates alerts for warning/critical rooms
+✅ `POST /api/ratio/callout` — calls Claude to draft substitute message
+✅ Auto-compliance audit on startup
 
-**Deliverables:**
-- ✅ Dynamic `[slug]` route with server-side rendering
-- ✅ Public page renders profile + links with the selected theme
-- ✅ OG meta tags (`og:title`, `og:description`, `og:image`, `og:url`, `twitter:card`)
-- ✅ 404 handling for non-existent slugs
-- ✅ Reserved slug protection (prevent registration of system routes)
-- ✅ Marketing landing page at `/` (hero, features, CTAs)
-- ✅ Slug change in user settings
-- ✅ Canonical URL in `<head>`
-- ✅ Unit tests for slug validation, OG tag generation
-- ✅ E2E tests: public page rendering, correct theme display, OG tag verification, 404 page, landing page navigation, slug change flow
-
-**Validation:**
-- Visiting `/<slug>` renders the correct profile with the correct theme
-- Sharing the URL on social media shows correct preview (OG tags)
-- Non-existent slugs show a 404 page
-- Landing page loads and CTAs navigate correctly
-- All E2E tests pass via agent-browser
+**Validation:** Run audit → 5+ alerts generated matching demo scenarios; generate reports → warm narratives in DB.
 
 ---
 
-### Phase 4: Click Analytics
+### Phase 4: Frontend UI
+**Goal:** All 5 pages fully functional, dark-themed, and demo-ready.
 
-**Goal:** Track clicks on public page links and display analytics in a dashboard.
+Deliverables:
+✅ App shell with sidebar navigation and alert badge count
+✅ Dashboard page — health ring, quick stats, top alerts preview
+✅ Compliance page — cert tracker table, audit button with SSE, export button
+✅ Ratio Monitor page — room cards with call-out modal
+✅ Parent Reports page — generate all with SSE streaming progress
+✅ Alerts Feed page — grouped by severity, resolve actions
+✅ API client module (`src/lib/api.ts`) with all typed fetch functions
+✅ Framer Motion entrance animations
+✅ Loading skeletons on all data-fetching pages
+✅ Demo flow verified end-to-end
 
-**Deliverables:**
-- ✅ Click tracking endpoint (`POST /api/click`)
-- ✅ Click recording on public page link clicks (via `sendBeacon` or fetch)
-- ✅ Rate limiting on click endpoint (60/min per IP, 10-sec dedup)
-- ✅ Analytics API endpoint with period filtering
-- ✅ Analytics dashboard page (`/analytics`)
-- ✅ Summary cards (total clicks, this week, active links)
-- ✅ Top links table with click counts
-- ✅ Time-series line chart (7d / 30d / 90d toggle)
-- ✅ Per-link daily breakdown (expandable rows)
-- ✅ Unit tests for analytics aggregation queries, rate limiting logic
-- ✅ E2E tests: click tracking fires on public page, analytics dashboard shows correct data, period toggle works, chart renders
-
-**Validation:**
-- Clicking links on a public page increments the count
-- Analytics dashboard reflects clicks accurately
-- Time-series chart displays correctly for all period options
-- Rate limiting prevents click spam
-- All E2E tests pass via agent-browser
+**Validation:** Full demo script runs without errors on Chrome and Safari.
 
 ---
 
 ## 14. Future Considerations
 
 ### Post-MVP Enhancements
-- **File upload for avatars** — Use Vercel Blob or Cloudflare R2 for image storage
-- **Custom domains** — Allow users to point their own domain to their page
-- **Embed support** — YouTube, Spotify, SoundCloud embeds inline in the link list
-- **Auto-save with draft/publish** — Auto-save changes as draft, explicit publish to go live
-- **Link scheduling** — Show/hide links based on date ranges
-- **More themes** — Community-contributed themes, custom color overrides
 
-### Integration Opportunities
-- **Social login expansion** — GitHub, Twitter/X, Discord OAuth
-- **Analytics export** — CSV/JSON download of click data
-- **Webhook notifications** — Notify external services on click milestones
-- **API access** — Public API for programmatic profile management
+**Multi-site Portfolio View**
+Owner-operators with 2+ centers need a rollup dashboard showing aggregate health scores, cross-site compliance gaps, and staff sharing opportunities.
 
-### Advanced Features
-- **Admin panel** — User management, content moderation, system stats
-- **A/B testing** — Test different link orders or themes for click optimization
-- **Rich analytics** — Referrer tracking, geographic data, device breakdown
-- **Custom CSS** — Per-user CSS overrides for advanced customization
-- **Team accounts** — Shared pages managed by multiple users
+**Real Parent Communication**
+Integrate SendGrid or Twilio to actually deliver daily reports via email or SMS. Add parent portal for report history.
+
+**Tuition & Financial Tracking**
+Track tuition payments, CCDF subsidy status, VPK reimbursements, and true P&L per room. Proactive alerts when a family is 30 days past due.
+
+**Scheduling & Shift Management**
+Build a staff scheduling module that the ratio agent can query for future projections ("you'll be short 2 staff next Tuesday").
+
+**State Regulation Change Monitoring**
+Agent that monitors state licensing board websites and flags when ratio requirements, cert renewal windows, or inspection criteria change.
+
+**Authentication & Multi-Tenant**
+Proper user accounts, center-scoped data isolation, and role-based access (director vs. teacher vs. owner).
+
+**Mobile Companion App**
+Push notifications for critical alerts (ratio violation, expired cert) direct to the director's phone. React Native wrapper or PWA.
+
+**Inspection Mode**
+Dedicated view optimized for handing tablet to a state inspector — read-only, full cert documentation with document uploads.
 
 ---
 
 ## 15. Risks & Mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| **Neon Auth is relatively new** — Less community support and documentation compared to established auth solutions. | Medium | Neon Auth is built on Better Auth, which has extensive docs. Fall back to Better Auth docs when Neon-specific docs are sparse. Keep auth logic isolated so it can be swapped if needed. |
-| **Click tracking volume** — Popular pages could generate high write volume to the `click_events` table. | Medium | Use `navigator.sendBeacon` (non-blocking). Rate limit aggressively. Consider batching writes or a summary table for high-volume pages in a future phase. Neon's serverless auto-scaling helps absorb bursts. |
-| **Slug collisions with app routes** — User-chosen slugs could conflict with app routes like `/login` or `/api`. | High | Maintain a strict reserved-slugs list checked at signup. The `[slug]` catch-all route should be the lowest priority in Next.js routing (place it last). |
-| **Theme layout complexity** — 4 themes with different layouts is significantly more work than CSS-only themes. | Medium | Start with shared base components and have each theme compose them differently. Define a clear `ThemeProps` interface so all themes receive the same data. Build Minimal first as the reference, then diverge. |
-| **E2E test reliability** — Browser-based E2E tests can be flaky, especially with auth flows and drag-and-drop. | Medium | Use agent-browser's `wait` commands extensively. Isolate test data per run. For drag-and-drop, test the reorder API directly as a unit test and use E2E only for the happy path. |
+| Risk | Likelihood | Impact | Mitigation |
+|------|-----------|--------|------------|
+| Claude response parsing fails (malformed JSON) | Medium | High — agent generates no alerts | Wrap Claude calls in try/except; implement retry with explicit JSON formatting instruction; fallback to empty alert list with error log |
+| SSE stream disconnects mid-run | Medium | Medium — user sees incomplete progress | Frontend EventSource auto-reconnects; backend uses `try/finally` to always send `done` event; store results in DB so refresh recovers state |
+| PostgreSQL connection pool exhaustion | Low | High — all endpoints fail | Use asyncpg pool with `min_size=2, max_size=10`; add connection health check on startup; Neon auto-scales |
+| Demo data seed produces inconsistent health score | Medium | Medium — demo narrative breaks | Hardcode seed certifications to produce exactly 87/100; add assertion in seed script; document calculation formula |
+| Port 3000 conflict causes Vite to fail silently | Low | Low — developer confusion | `vite.config.ts` explicitly sets port 3010 with `strictPort: true` to fail fast rather than auto-increment |
 
 ---
 
 ## 16. Appendix
 
+### Demo Script
+
+1. **Dashboard** — "Here's your center at a glance. Health score 87 — two things need attention today."
+2. **Alerts callout** — "Maria's CPR expires in 23 days. One click sends her a reminder. You didn't have to remember that."
+3. **Compliance** — "Every cert, every staff member, color-coded. Hit Export before your next inspection — clean document in 30 seconds."
+4. **Ratios** — "Toddler Room B is one call-out from a violation. If someone calls in sick at 6am, the system finds your best sub and drafts the text."
+5. **Reports** — "Hit Generate All. Watch it write personalized updates for every child from your existing data. Zero extra work for teachers."
+6. **Close** — "Brightwheel tells you what happened. This tells you what to do before it becomes a problem."
+
+### Demo Center: Sunshine Learning Center
+
+- **Location:** Orlando, FL | Licensed Capacity: 52
+- **Rooms:** Infant A (8 slots, 1:4), Toddler B (12 slots, 1:6), Preschool 1 (16 slots, 1:10), Pre-K 2 (16 slots, 1:12)
+- **Staff:** 9 members, various roles
+- **Enrollment:** 42 active, 10 waitlisted
+- **Pre-loaded demo scenarios:**
+  - Maria's CPR cert expires in 23 days → warning alert
+  - James's continuing education expired 45 days ago → critical alert
+  - Toddler Room B one absence from ratio violation → warning
+  - Thompson family hasn't re-enrolled → info alert
+  - 81% occupancy (below 85% break-even) → warning
+
 ### Key Dependencies
 
-| Package | Docs |
-|---|---|
-| Next.js | https://nextjs.org/docs |
-| Tailwind CSS | https://tailwindcss.com/docs |
-| shadcn/ui | https://ui.shadcn.com |
-| Drizzle ORM | https://orm.drizzle.team/docs |
-| Neon | https://neon.com/docs |
-| Neon Auth | https://neon.com/docs/auth/overview |
-| dnd-kit | https://dndkit.com |
-| Recharts | https://recharts.org |
-| Zod | https://zod.dev |
-| Biome | https://biomejs.dev |
-| Vitest | https://vitest.dev |
+- Anthropic SDK: `pip install anthropic`
+- FastAPI docs: `http://localhost:8000/docs` (auto-generated Swagger)
+- Shadcn/ui: `bunx shadcn@latest add <component>`
+- Neon PostgreSQL: connection string in `POSTGRES_URL` env var
 
-### Reference Implementations
+### Competitive Positioning
 
-- [LinkStack](https://linkstack.org/) — Full-featured self-hosted Linktree alternative (PHP/Laravel)
-- [LittleLink-Server](https://github.com/techno-tim/littlelink-server) — Lightweight Node.js alternative
-- [LibreLinks](https://github.com/urdadx/librelinks) — Open-source Next.js link-in-bio tool
-- [OpenBento](https://github.com/syntax-syndicate/openbento-linkedin-bio-builder) — Bento-grid style bio page builder
+| Feature | Brightwheel | Procare | **ChildcareOS** |
+|---------|-------------|---------|-----------------|
+| Cert tracking | Manual | Manual | **Automated agent** |
+| Ratio monitoring | None | Manual | **Real-time + alerts** |
+| Parent reports | Teacher writes | Teacher writes | **AI-generated** |
+| Proactive alerts | None | None | **Core feature** |
+| AI agents | None | None | **All three modules** |

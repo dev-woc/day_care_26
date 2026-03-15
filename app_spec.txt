@@ -1,0 +1,976 @@
+# ChildcareOS — Agentic Operations Platform for Childcare Centers
+
+## Overview
+
+ChildcareOS is an agentic operations platform that acts as a 24/7 AI operations director for childcare centers. Unlike passive tools like Brightwheel or Procare that store data and wait for humans to act on it, ChildcareOS monitors every dimension of the center and proactively surfaces alerts, generates reports, and takes autonomous action — while the director is in the classroom where they actually want to be.
+
+The MVP demonstrates the core differentiator: **proactive agents** that work in the background and surface the right information at the right time.
+
+IMPORTANT:
+
+../../.env contains the following environment variables:
+
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+POSTGRES_URL=postgresql://user:pass@host/db
+
+Don't read or change these environment variables. Copy this .env into the project folder and leverage these variables.
+
+Required environment variables for this project:
+- ANTHROPIC_API_KEY: API key for Claude (used by all agents)
+- POSTGRES_URL: PostgreSQL connection string (Neon or local)
+
+Optional environment variables:
+- BACKEND_PORT: Port for FastAPI server (default: 8000)
+- NODE_ENV: Development/production mode (default: development)
+
+Configuration:
+- Frontend dev server: port 3010 (DO NOT use 3000, it's taken)
+- Backend server: port 8000
+
+## Target Audience
+
+**Primary User:** Childcare center directors (and owner-operators)
+
+**The Reality:**
+- Directors spend 30-40% of their time on administrative tasks instead of being with children
+- 47% of early childhood educators reported being more burned out in 2025 than the year prior
+- Labor costs represent ~48% of revenue with razor-thin margins
+- Non-compliance with state licensing can result in fines or closure — and requirements change constantly
+- Staff-to-child ratios are a legal requirement varying by age group and state
+
+**Key Pain Points:**
+- Compliance anxiety: licenses expire, CPR certs lapse, background checks need renewals — tracked in spreadsheets or people's heads
+- Ratio compliance: child:staff ratios change hour by hour as children arrive/depart and staff call out sick
+- Parent communication: parents want daily updates; teachers don't have time to write them
+- Financial opacity: most directors don't know their break-even occupancy rate or whether they're on track
+
+**The Gap No Competitor Fills:**
+Brightwheel tells you what happened. ChildcareOS tells you what to do about it before it becomes a problem.
+
+---
+
+## Core Features (MVP)
+
+### 1. Director Command Center (Dashboard)
+The home screen. One glance shows the director everything that needs attention today.
+- Center health score (0-100) calculated from compliance, occupancy, ratio status
+- Today's enrollment vs licensed capacity (with color-coded status)
+- Active alerts count with severity breakdown (critical / warning / info)
+- Staff on duty vs staff needed for current enrollment
+- Weekly revenue vs target
+- Quick-action buttons for common tasks
+
+### 2. Compliance & Licensing Agent
+The biggest pain point for directors. Runs nightly and before every state inspection window.
+- Staff certification tracker: CPR/First Aid, background checks, state licensing, continuing education hours
+- Color-coded status per staff member: current (green), expiring soon (yellow, 30-60 days), expired (red)
+- Automated alert feed: "Maria's CPR certification expires in 23 days"
+- Pre-inspection readiness report: generates a compliance summary document on demand
+- State regulation changelog: agent monitors for regulatory updates and flags what needs to change operationally
+- One-click export of compliance documentation for state inspectors
+
+### 3. Staff Ratio Compliance Monitor
+Real-time ratio tracking — a legal requirement that varies by age group.
+- Room-by-room view: Infants (1:4), Toddlers (1:6), Preschool (1:10), Pre-K (1:12)
+- Live status: shows current children present vs staff on floor vs required ratio
+- Color-coded compliance: green (in ratio), yellow (one staff call-out away from violation), red (out of ratio NOW)
+- Call-out response flow: when a staff member calls out, agent identifies best available substitute and surfaces their contact info with a pre-written message
+- Projected ratio for rest of day based on scheduled enrollment and staff
+
+### 4. Parent Daily Report Generator
+Teachers don't write daily reports — the agent does.
+- Per-child summary generated from: check-in/out time, room activity log, meal records, nap log
+- Claude generates a warm, personalized 2-3 sentence narrative: "Emma had a great morning! She enjoyed the finger-painting activity and finished her entire lunch. She napped from 1:15-2:45pm and woke up happy."
+- Director reviews and sends with one click (or enables auto-send)
+- Report history per child (parents can view past reports)
+- Bulk generation: generates all reports for the day in one agent run
+
+### 5. Proactive Alerts Feed
+The agent's voice. All alerts from all modules surface here in priority order.
+- Critical alerts (red): out-of-ratio violation, expired certification, overdue tuition
+- Warning alerts (yellow): expiring certifications (30 days), enrollment below break-even, ratio is one call-out away from violation
+- Info alerts (blue): re-enrollment deadline approaching for a family, waitlist slot available
+- Each alert has a one-click action: "Remind Maria" / "Contact Family" / "Generate Report"
+- Alert history and resolution tracking
+
+---
+
+## Tech Stack
+
+- **Frontend**: React 19 with Vite (Bun runtime)
+- **Styling**: Tailwind CSS + Shadcn/ui
+- **Backend**: FastAPI (Python)
+- **Package Manager**: uv (Python)
+- **LLM**: Claude Sonnet 4.6 (claude-sonnet-4-6) via Anthropic SDK
+- **Database**: PostgreSQL with Drizzle ORM
+- **Real-time**: Server-Sent Events (SSE) for agent run streaming
+- **Charts**: Recharts
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Director's Browser                            │
+│                 (React + Vite + Tailwind)                        │
+│                                                                  │
+│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────────┐  │
+│  │  Command     │  │  Compliance  │  │  Parent Reports       │  │
+│  │  Center      │  │  Monitor     │  │  Generator            │  │
+│  └──────────────┘  └──────────────┘  └───────────────────────┘  │
+│  ┌──────────────┐  ┌──────────────┐                             │
+│  │  Ratio       │  │  Alerts      │                             │
+│  │  Monitor     │  │  Feed        │                             │
+│  └──────────────┘  └──────────────┘                             │
+└─────────────────────────┬───────────────────────────────────────┘
+                          │ REST + SSE
+┌─────────────────────────┴───────────────────────────────────────┐
+│                    FastAPI Backend (Python)                       │
+│                                                                  │
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │                    Agent Layer                              │  │
+│  │                                                            │  │
+│  │  ComplianceAgent    RatioAgent    ReportAgent              │  │
+│  │  - Nightly audit    - Real-time   - Claude generates       │  │
+│  │  - Cert tracking    - Alerts      - per-child summaries    │  │
+│  │  - Reg changes      - Sub finder  - Batch run              │  │
+│  └────────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │                 REST API Endpoints                          │  │
+│  │  /api/dashboard  /api/compliance  /api/ratio               │  │
+│  │  /api/reports    /api/alerts      /api/agents/run          │  │
+│  └────────────────────────────────────────────────────────────┘  │
+└─────────────────────────┬───────────────────────────────────────┘
+                          │ SQL
+┌─────────────────────────┴───────────────────────────────────────┐
+│                    PostgreSQL Database                            │
+│                                                                  │
+│  centers  |  rooms  |  staff  |  children  |  certifications    │
+│  alerts   |  daily_reports    |  enrollments  |  activities      │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Data Model
+
+### centers
+- id: uuid
+- name: string
+- licensed_capacity: integer
+- state: string (e.g., "FL")
+- license_number: string
+- director_name: string
+- created_at: timestamp
+
+### rooms
+- id: uuid
+- center_id: uuid (FK)
+- name: string (e.g., "Infant Room A", "Preschool 2")
+- age_group: enum ("infant", "toddler", "preschool", "pre_k")
+- licensed_capacity: integer
+- required_ratio_staff: integer (e.g., 1 staff per 4 infants → store 4)
+- required_ratio_children: integer
+
+### staff
+- id: uuid
+- center_id: uuid (FK)
+- name: string
+- role: enum ("director", "lead_teacher", "assistant_teacher", "aide", "substitute")
+- email: string
+- phone: string
+- hire_date: date
+- is_active: boolean
+- is_on_call: boolean
+
+### certifications
+- id: uuid
+- staff_id: uuid (FK)
+- cert_type: enum ("cpr_first_aid", "background_check", "state_license", "continuing_ed", "food_handler")
+- issued_date: date
+- expiry_date: date
+- status: enum ("current", "expiring_soon", "expired")
+- document_url: string (optional)
+
+### children
+- id: uuid
+- center_id: uuid (FK)
+- room_id: uuid (FK)
+- first_name: string
+- last_name: string
+- date_of_birth: date
+- enrollment_status: enum ("active", "waitlist", "inactive")
+- parent_name: string
+- parent_email: string
+- parent_phone: string
+- subsidy_type: enum ("private_pay", "ccdf", "vpk", "other")
+
+### attendance
+- id: uuid
+- child_id: uuid (FK)
+- date: date
+- check_in_time: timestamp (nullable)
+- check_out_time: timestamp (nullable)
+- is_present: boolean
+
+### staff_attendance
+- id: uuid
+- staff_id: uuid (FK)
+- room_id: uuid (FK)
+- date: date
+- clock_in: timestamp (nullable)
+- clock_out: timestamp (nullable)
+- is_present: boolean
+
+### daily_reports
+- id: uuid
+- child_id: uuid (FK)
+- date: date
+- narrative: text (Claude-generated)
+- meals: jsonb (breakfast/lunch/snack amounts)
+- nap_start: timestamp (nullable)
+- nap_end: timestamp (nullable)
+- mood: enum ("great", "good", "fussy", "sick")
+- activities: text[]
+- sent_at: timestamp (nullable)
+
+### alerts
+- id: uuid
+- center_id: uuid (FK)
+- severity: enum ("critical", "warning", "info")
+- category: enum ("compliance", "ratio", "enrollment", "financial", "communication")
+- title: string
+- body: text
+- action_label: string (nullable, e.g. "Send Reminder")
+- action_url: string (nullable)
+- is_resolved: boolean
+- created_at: timestamp
+- resolved_at: timestamp (nullable)
+
+---
+
+## File Structure
+
+```
+childcare-os/
+├── frontend/                    # React + Vite + Bun
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ui/              # Shadcn base components
+│   │   │   ├── dashboard/
+│   │   │   │   ├── command-center.tsx    # Hero metrics panel
+│   │   │   │   ├── health-score.tsx      # Center health ring
+│   │   │   │   └── quick-stats.tsx       # Enrollment, revenue, staff
+│   │   │   ├── compliance/
+│   │   │   │   ├── cert-tracker.tsx      # Staff cert table
+│   │   │   │   ├── cert-badge.tsx        # Green/yellow/red status
+│   │   │   │   └── inspection-report.tsx # Pre-audit report viewer
+│   │   │   ├── ratio/
+│   │   │   │   ├── ratio-monitor.tsx     # Room ratio grid
+│   │   │   │   ├── room-card.tsx         # Per-room ratio status
+│   │   │   │   └── callout-panel.tsx     # Staff call-out handler
+│   │   │   ├── reports/
+│   │   │   │   ├── report-generator.tsx  # Trigger + preview reports
+│   │   │   │   ├── report-card.tsx       # Individual child report
+│   │   │   │   └── send-panel.tsx        # Review + send interface
+│   │   │   └── alerts/
+│   │   │       ├── alerts-feed.tsx       # Full alerts list
+│   │   │       └── alert-item.tsx        # Single alert row
+│   │   ├── pages/
+│   │   │   ├── Dashboard.tsx
+│   │   │   ├── Compliance.tsx
+│   │   │   ├── Ratios.tsx
+│   │   │   ├── Reports.tsx
+│   │   │   └── Alerts.tsx
+│   │   ├── lib/
+│   │   │   ├── api.ts           # API client (fetch wrappers)
+│   │   │   └── utils.ts
+│   │   ├── App.tsx              # Router + sidebar layout
+│   │   └── main.tsx
+│   ├── index.html
+│   ├── vite.config.ts
+│   ├── tailwind.config.js
+│   ├── package.json
+│   └── bun.lockb
+├── agent/                       # Python FastAPI + Agents
+│   ├── main.py                  # FastAPI app, routes
+│   ├── database.py              # DB connection + Drizzle-style queries
+│   ├── models.py                # Pydantic models
+│   ├── seed.py                  # Demo data seeder
+│   ├── agents/
+│   │   ├── compliance_agent.py  # Cert audit + alert generation
+│   │   ├── ratio_agent.py       # Real-time ratio checking
+│   │   └── report_agent.py      # Claude daily report generator
+│   ├── routers/
+│   │   ├── dashboard.py         # GET /api/dashboard
+│   │   ├── compliance.py        # GET/POST /api/compliance
+│   │   ├── ratio.py             # GET /api/ratio
+│   │   ├── reports.py           # GET/POST /api/reports
+│   │   └── alerts.py            # GET/POST /api/alerts
+│   └── pyproject.toml           # uv package config
+├── .env
+└── README.md
+```
+
+---
+
+## UI/UX Design
+
+### Design System
+- **Dark theme** with slate-900 background (#0F172A)
+- Accent color: **indigo** (#6366F1) for primary actions
+- Status colors: green (#22C55E) / amber (#F59E0B) / red (#EF4444)
+- Clean sans-serif typography (Inter)
+- Shadcn/ui components throughout
+- Subtle card borders with low-opacity white
+- Framer-motion for subtle entrance animations
+
+### Navigation
+Persistent left sidebar with:
+- Center logo / name at top
+- Nav items: Dashboard, Compliance, Staff Ratios, Parent Reports, Alerts (with badge count)
+- Bottom: Settings, Help
+
+### Key Screens
+
+**1. Dashboard (Command Center)**
+```
+┌────────────────────────────────────────────────────────────┐
+│  Good morning, Sarah. Here's your center's status.         │
+├──────────┬──────────┬──────────┬──────────┬───────────────┤
+│  Health  │  Today's │  Active  │  Staff   │  Weekly Rev   │
+│  Score   │  Enroll  │  Alerts  │  on Duty │  vs Target    │
+│    87    │  42/52   │  3 warn  │  8/9     │  $14.2k/$16k  │
+├──────────┴──────────┴──────────┴──────────┴───────────────┤
+│  ⚠  Maria's CPR expires in 23 days          [Remind]       │
+│  ⚠  Toddler Room B: 1 staff away from ratio [View]         │
+│  ℹ  The Johnson family hasn't re-enrolled   [Contact]      │
+└────────────────────────────────────────────────────────────┘
+```
+
+**2. Compliance Monitor**
+```
+┌────────────────────────────────────────────────────────────┐
+│  Staff Certifications                  [Run Audit] [Export] │
+├────────────┬───────────┬──────────┬──────────┬────────────┤
+│  Staff     │ CPR/First │  BG Chk  │  St.Lic  │  Cont.Ed   │
+│  Member    │   Aid     │          │          │            │
+├────────────┼───────────┼──────────┼──────────┼────────────┤
+│  Maria R.  │  ⚠ 23d   │  ● OK    │  ● OK    │  ● OK      │
+│  James T.  │  ● OK     │  ● OK    │  ● OK    │  ✗ EXP     │
+│  Lisa K.   │  ● OK     │  ● OK    │  ⚠ 45d   │  ● OK      │
+└────────────┴───────────┴──────────┴──────────┴────────────┘
+```
+
+**3. Ratio Monitor**
+```
+┌────────────────────────────────────────────────────────────┐
+│  Live Ratio Status — Today, 10:15am                        │
+├─────────────────────┬──────────────────────────────────────┤
+│  Infant Room A      │  ● IN RATIO  4 children / 1 staff    │
+│  1:4 required       │  (4 present, 2 staff scheduled)       │
+├─────────────────────┼──────────────────────────────────────┤
+│  Toddler Room B     │  ⚠ WATCH    11 children / 2 staff    │
+│  1:6 required       │  (need 2, have 2 — one call-out risk) │
+├─────────────────────┼──────────────────────────────────────┤
+│  Preschool 1        │  ● IN RATIO  18 children / 2 staff   │
+│  1:10 required      │  (2 present, 1 arriving at 11am)      │
+└─────────────────────┴──────────────────────────────────────┘
+```
+
+**4. Parent Reports**
+```
+┌────────────────────────────────────────────────────────────┐
+│  Daily Reports — Feb 21, 2026      [Generate All] [Send All]│
+├────────────────────────────────────────────────────────────┤
+│  Emma S.  [Generated]                                       │
+│  "Emma had a wonderful morning! She dove right into the     │
+│  finger-painting activity and showed off her blue           │
+│  butterfly to everyone. She finished her full lunch and     │
+│  napped from 1:15-2:45pm. She's having a great day!"       │
+│                              [Edit] [Send to Parent]        │
+├────────────────────────────────────────────────────────────┤
+│  Liam T.  [Generating...]                                   │
+│  ████████████░░░░░░░░░░░░░░░░░░░                            │
+└────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Agent Prompts
+
+### Compliance Audit Agent
+```python
+COMPLIANCE_AUDIT_PROMPT = """
+You are a childcare compliance specialist reviewing staff certification records for {center_name} in {state}.
+
+Current date: {today}
+
+Staff certification data:
+{staff_certs_json}
+
+State requirements for {state}:
+- CPR/First Aid: must be current, valid for 2 years
+- Background check: must be renewed every 5 years
+- State teaching license: must be renewed per state schedule
+- Continuing education: 10 hours per year minimum
+
+Review each staff member's certifications and:
+1. Identify any expired certifications (CRITICAL)
+2. Identify any certifications expiring within 30 days (WARNING)
+3. Identify any certifications expiring within 60 days (INFO)
+4. Note any missing certifications for required roles
+
+Return a JSON list of alerts in this format:
+[
+  {
+    "severity": "critical" | "warning" | "info",
+    "staff_name": "...",
+    "cert_type": "...",
+    "issue": "...",
+    "days_until_expiry": 23,
+    "action_label": "Send Reminder",
+    "recommended_message": "..."
+  }
+]
+"""
+```
+
+### Daily Report Generator
+```python
+DAILY_REPORT_PROMPT = """
+You are a warm, caring childcare educator writing a daily update for a parent.
+
+Child: {child_name}, age {child_age}
+Date: {today}
+Room: {room_name}
+
+Today's data:
+- Arrived: {check_in_time}
+- Meals: Breakfast ({breakfast_amount}), Lunch ({lunch_amount}), Snack ({snack_amount})
+- Nap: {nap_start} to {nap_end} ({nap_duration} minutes)
+- Mood today: {mood}
+- Activities participated in: {activities}
+- Any notes from teacher: {teacher_notes}
+
+Write a warm, personalized 2-3 sentence daily update for the parent.
+- Be specific about what the child did (not generic)
+- Use an upbeat, reassuring tone
+- Mention one specific activity or moment
+- End with something positive about how the child is doing
+
+Write ONLY the narrative text. No JSON, no headers.
+"""
+```
+
+### Ratio Alert Agent
+```python
+RATIO_CHECK_PROMPT = """
+You are monitoring child-to-staff ratios for {center_name}.
+
+Current time: {current_time}
+State: {state} (Florida ratio requirements apply)
+
+Florida ratio requirements by age group:
+- Infant (0-12 months): 1 staff per 4 children
+- Toddler (12-24 months): 1 staff per 6 children
+- Preschool (2-3 years): 1 staff per 11 children
+- Pre-K (4-5 years): 1 staff per 20 children (VPK: 1:10)
+
+Current room status:
+{room_status_json}
+
+For each room, determine:
+1. Is the room currently IN RATIO, WARNING (one absence from violation), or OUT OF RATIO?
+2. What is the projected status for the rest of today based on scheduled children?
+
+Return alerts only for rooms that need attention (warning or critical).
+Format as JSON list of alert objects.
+"""
+```
+
+---
+
+## Demo Data
+
+The seed script creates a realistic demo center:
+
+**Sunshine Learning Center** — Orlando, FL
+- Licensed capacity: 52 children
+- 4 rooms: Infant A (8 slots), Toddler B (12 slots), Preschool 1 (16 slots), Pre-K 2 (16 slots)
+- 9 staff members with realistic certification dates (some expiring soon for demo)
+- 42 active enrolled children
+- 10 children on waitlist
+- 14 days of attendance history
+- 14 days of meal and activity logs
+- Pre-generated alerts showing the agent's value
+
+**Demo Scenarios:**
+1. Maria's CPR cert expires in 23 days (warning alert triggered)
+2. James's continuing education is expired (critical alert)
+3. Toddler Room B is one staff absence from a ratio violation (warning)
+4. The Thompson family hasn't re-enrolled for next semester (info alert)
+5. Enrollment at 81% — slightly below 85% break-even threshold (warning)
+
+---
+
+## API Endpoints
+
+### Dashboard
+```
+GET /api/dashboard
+→ { health_score, enrollment, alerts_summary, staff_status, revenue_ytd }
+```
+
+### Compliance
+```
+GET /api/compliance/staff
+→ [{ staff_id, name, certifications: [{ type, expiry, status }] }]
+
+POST /api/compliance/audit/run
+→ Triggers ComplianceAgent, returns { alerts_generated, report_url }
+
+GET /api/compliance/report
+→ Pre-inspection readiness report (markdown)
+```
+
+### Ratios
+```
+GET /api/ratio/current
+→ [{ room_id, name, age_group, children_present, staff_present, required_ratio, status }]
+
+POST /api/ratio/callout
+→ body: { staff_id, date } — triggers sub-finder agent
+→ returns { substitute_options: [{ name, phone, availability }], draft_message }
+```
+
+### Reports
+```
+GET /api/reports/today
+→ [{ child_id, name, report_status, narrative, sent_at }]
+
+POST /api/reports/generate
+→ body: { child_ids: [] | "all" } — triggers ReportAgent (SSE stream)
+
+POST /api/reports/{report_id}/send
+→ Marks as sent, returns { sent_to, sent_at }
+```
+
+### Alerts
+```
+GET /api/alerts?severity=&resolved=false
+→ [{ id, severity, category, title, body, action_label, created_at }]
+
+POST /api/alerts/{alert_id}/resolve
+→ Marks alert resolved
+
+POST /api/agents/compliance/run
+→ Runs full compliance audit, returns stream of alerts found
+```
+
+---
+
+## Task List
+
+```json
+[
+  {
+    "category": "setup",
+    "description": "Initialize React + Vite frontend with Bun",
+    "steps": [
+      "Run: bun create vite frontend --template react-ts",
+      "cd frontend && bun install",
+      "Configure vite.config.ts to use port 3010",
+      "Install core dependencies: bun add react-router-dom recharts framer-motion lucide-react",
+      "Verify app runs on port 3010 with bun dev"
+    ],
+    "passes": false
+  },
+  {
+    "category": "setup",
+    "description": "Install and configure Tailwind CSS and Shadcn/ui",
+    "steps": [
+      "Install Tailwind: bun add -d tailwindcss postcss autoprefixer",
+      "Run: bunx tailwindcss init -p",
+      "Configure tailwind.config.js with dark mode and content paths",
+      "Add Tailwind directives to src/index.css",
+      "Run: bunx shadcn@latest init (select dark theme, slate base color)",
+      "Install components: bunx shadcn@latest add card badge button table progress tabs separator alert skeleton",
+      "Verify dark theme renders correctly"
+    ],
+    "passes": false
+  },
+  {
+    "category": "setup",
+    "description": "Initialize Python backend with uv and FastAPI",
+    "steps": [
+      "Create agent/ directory",
+      "Run: uv init in agent/ directory",
+      "Add dependencies: uv add fastapi uvicorn anthropic asyncpg python-dotenv pydantic",
+      "Create main.py with FastAPI app and CORS middleware (allow port 3010)",
+      "Add health check endpoint: GET /health",
+      "Verify server runs: uv run uvicorn main:app --port 8000 --reload"
+    ],
+    "passes": false
+  },
+  {
+    "category": "setup",
+    "description": "Set up PostgreSQL database and schema",
+    "steps": [
+      "Add asyncpg and psycopg2-binary to uv dependencies",
+      "Create agent/database.py with async connection pool using POSTGRES_URL env var",
+      "Create agent/schema.sql with all table definitions: centers, rooms, staff, certifications, children, attendance, staff_attendance, daily_reports, alerts",
+      "Add migration runner to database.py that executes schema.sql on startup",
+      "Test database connection on server startup"
+    ],
+    "passes": false
+  },
+  {
+    "category": "setup",
+    "description": "Create demo data seeder",
+    "steps": [
+      "Create agent/seed.py script",
+      "Create Sunshine Learning Center with licensed_capacity=52, state=FL",
+      "Create 4 rooms: Infant A (8 cap, 1:4 ratio), Toddler B (12 cap, 1:6), Preschool 1 (16 cap, 1:10), Pre-K 2 (16 cap, 1:12)",
+      "Create 9 staff members with realistic hire dates and roles",
+      "Create certifications for each staff: some current, Maria CPR expires in 23 days, James continuing_ed expired 45 days ago",
+      "Create 42 active children assigned to rooms (8 infants, 11 toddlers, 14 preschool, 9 pre-k)",
+      "Create 10 waitlisted children",
+      "Create 14 days of attendance records (realistic attendance patterns)",
+      "Create 14 days of daily_report records with sample narratives",
+      "Add endpoint POST /api/seed to trigger seeder (for demo reset)",
+      "Run seeder on first startup if centers table is empty"
+    ],
+    "passes": false
+  },
+  {
+    "category": "backend",
+    "description": "Create Pydantic models for all data types",
+    "steps": [
+      "Create agent/models.py",
+      "Define CenterSummary, RoomStatus, StaffMember, Certification models",
+      "Define ChildRecord, AttendanceRecord, DailyReport models",
+      "Define Alert model with severity and category enums",
+      "Define DashboardResponse model (aggregates all dashboard data)",
+      "Define RatioStatus model per room",
+      "Use Python Literal types for all enums"
+    ],
+    "passes": false
+  },
+  {
+    "category": "backend",
+    "description": "Build dashboard API endpoint",
+    "steps": [
+      "Create agent/routers/dashboard.py",
+      "Implement GET /api/dashboard that queries and aggregates:",
+      "  - health_score: calculated from (unresolved_critical_alerts == 0 ? 40 : 0) + (occupancy_pct/100 * 30) + (all_ratios_ok ? 30 : 0)",
+      "  - enrollment: { enrolled, licensed_capacity, occupancy_pct }",
+      "  - alerts_summary: { critical, warning, info } counts of unresolved alerts",
+      "  - staff_status: { scheduled_today, checked_in, needed_for_current_enrollment }",
+      "  - top_alerts: first 3 unresolved alerts ordered by severity",
+      "Register router in main.py"
+    ],
+    "passes": false
+  },
+  {
+    "category": "backend",
+    "description": "Build compliance API endpoints",
+    "steps": [
+      "Create agent/routers/compliance.py",
+      "Implement GET /api/compliance/staff: returns all staff with their certifications and computed status",
+      "  - status logic: expired if expiry_date < today, expiring_soon if expiry_date < today + 60 days, current otherwise",
+      "Implement GET /api/compliance/report: generates markdown pre-inspection report",
+      "  - Summary table of all staff certifications",
+      "  - List of issues by severity",
+      "  - Center license info",
+      "Implement POST /api/compliance/certifications/{cert_id}: update certification record",
+      "Register router in main.py"
+    ],
+    "passes": false
+  },
+  {
+    "category": "backend",
+    "description": "Build ratio monitoring API endpoints",
+    "steps": [
+      "Create agent/routers/ratio.py",
+      "Implement GET /api/ratio/current: for each room, return:",
+      "  - children_present: count from today's attendance where check_in is not null and check_out is null",
+      "  - staff_present: count from today's staff_attendance where clock_in is not null and clock_out is null",
+      "  - required_ratio: from rooms table",
+      "  - status: 'in_ratio' if staff_present >= ceil(children_present / required_ratio), 'out_of_ratio' if not, 'warning' if one staff callout would cause violation",
+      "Implement POST /api/ratio/callout: mark staff as absent, recalculate ratios, return sub options",
+      "Register router in main.py"
+    ],
+    "passes": false
+  },
+  {
+    "category": "backend",
+    "description": "Build parent reports API endpoints",
+    "steps": [
+      "Create agent/routers/reports.py",
+      "Implement GET /api/reports/today: return all children with their report status for today",
+      "Implement POST /api/reports/generate with SSE streaming:",
+      "  - Accept { child_ids: list or 'all' }",
+      "  - Stream progress events: { event: 'generating', child_name: '...', child_id: '...' }",
+      "  - For each child, call ReportAgent, save to daily_reports table",
+      "  - Stream completion: { event: 'complete', report_id: '...', narrative: '...' }",
+      "Implement POST /api/reports/{report_id}/send: mark sent_at timestamp",
+      "Register router in main.py"
+    ],
+    "passes": false
+  },
+  {
+    "category": "backend",
+    "description": "Build alerts API endpoints",
+    "steps": [
+      "Create agent/routers/alerts.py",
+      "Implement GET /api/alerts: return alerts filtered by severity and resolved status",
+      "  - Default: unresolved only, ordered by severity (critical first) then created_at desc",
+      "Implement POST /api/alerts/{alert_id}/resolve: set is_resolved=true, resolved_at=now()",
+      "Implement POST /api/agents/compliance/run: triggers ComplianceAgent, streams results via SSE",
+      "Register router in main.py"
+    ],
+    "passes": false
+  },
+  {
+    "category": "agents",
+    "description": "Build ComplianceAgent",
+    "steps": [
+      "Create agent/agents/compliance_agent.py",
+      "Load all staff + certifications from database",
+      "Call Claude (claude-sonnet-4-6) with COMPLIANCE_AUDIT_PROMPT",
+      "Parse Claude's JSON response into Alert objects",
+      "Save new alerts to database (skip duplicates based on staff_id + cert_type + severity)",
+      "Return list of generated alerts",
+      "Add POST /api/agents/compliance/run endpoint that streams agent progress via SSE",
+      "Auto-run compliance audit on server startup if no compliance alerts exist"
+    ],
+    "passes": false
+  },
+  {
+    "category": "agents",
+    "description": "Build ReportAgent (daily report generator)",
+    "steps": [
+      "Create agent/agents/report_agent.py",
+      "Implement generate_report(child_id, date) function:",
+      "  - Load child record, today's attendance, meal records, activity logs from DB",
+      "  - Build context dict for DAILY_REPORT_PROMPT",
+      "  - Call Claude (claude-sonnet-4-6) with the prompt",
+      "  - Return narrative string",
+      "Implement generate_all_reports(date) that runs for all checked-in children",
+      "Handle case where child has no attendance record today (skip with info log)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "agents",
+    "description": "Build RatioAgent",
+    "steps": [
+      "Create agent/agents/ratio_agent.py",
+      "Implement check_ratios(center_id) function:",
+      "  - Load all rooms with current attendance and staff presence",
+      "  - Calculate ratio status for each room",
+      "  - For WARNING status rooms: create alert if none exists for today",
+      "  - For OUT_OF_RATIO rooms: create CRITICAL alert",
+      "Implement find_substitute(room_id, date) function:",
+      "  - Query on-call staff not already scheduled",
+      "  - Return top 3 available substitutes with contact info",
+      "  - Generate a draft text message for the sub request using Claude"
+    ],
+    "passes": false
+  },
+  {
+    "category": "frontend",
+    "description": "Build app shell with sidebar navigation",
+    "steps": [
+      "Create src/App.tsx with React Router BrowserRouter",
+      "Create sidebar component with nav items: Dashboard, Compliance, Ratios, Reports, Alerts",
+      "Add alert count badge on Alerts nav item (fetches from /api/alerts count)",
+      "Style sidebar: slate-900 background, indigo accent for active item",
+      "Create main content area with top bar showing center name and date",
+      "Add routes for all 5 pages",
+      "Verify navigation works between all pages"
+    ],
+    "passes": false
+  },
+  {
+    "category": "frontend",
+    "description": "Build Dashboard page (Command Center)",
+    "steps": [
+      "Create src/pages/Dashboard.tsx",
+      "Fetch data from GET /api/dashboard on load",
+      "Create health-score.tsx: circular progress ring showing 0-100 score with color coding",
+      "Create quick-stats.tsx: row of stat cards (enrollment, alerts, staff, revenue)",
+      "Create top-alerts preview: show first 3 alerts with severity badge and action button",
+      "Add greeting: 'Good morning, {director_name}. Here's your center status.'",
+      "Add loading skeletons while data fetches",
+      "Auto-refresh data every 60 seconds"
+    ],
+    "passes": false
+  },
+  {
+    "category": "frontend",
+    "description": "Build Compliance page",
+    "steps": [
+      "Create src/pages/Compliance.tsx",
+      "Fetch staff + certifications from GET /api/compliance/staff",
+      "Create cert-tracker.tsx: table with staff rows and certification columns",
+      "Create cert-badge.tsx: colored badge (green/amber/red) with days until expiry",
+      "Add 'Run Audit' button that calls POST /api/agents/compliance/run with SSE progress",
+      "Show audit running state with spinner and live count of alerts found",
+      "Add 'Export Report' button that fetches GET /api/compliance/report and downloads as .txt",
+      "Add filter buttons: All Staff / Issues Only"
+    ],
+    "passes": false
+  },
+  {
+    "category": "frontend",
+    "description": "Build Ratio Monitor page",
+    "steps": [
+      "Create src/pages/Ratios.tsx",
+      "Fetch room ratios from GET /api/ratio/current",
+      "Create ratio-monitor.tsx: grid of room cards",
+      "Create room-card.tsx: shows room name, age group, children count, staff count, required ratio, status badge",
+      "Status badge: green IN RATIO / amber WATCH / red OUT OF RATIO",
+      "Add progress bar showing current vs max capacity",
+      "Add 'Report Call-Out' button on each room card — opens modal to select staff member",
+      "Create callout-panel.tsx: select staff, submit, show available subs + draft message",
+      "Auto-refresh every 30 seconds"
+    ],
+    "passes": false
+  },
+  {
+    "category": "frontend",
+    "description": "Build Parent Reports page",
+    "steps": [
+      "Create src/pages/Reports.tsx",
+      "Fetch today's report status from GET /api/reports/today",
+      "Show two sections: Generated Reports (ready to send) and Pending (not yet generated)",
+      "Create report-card.tsx: shows child name, mood emoji, narrative preview, sent status",
+      "Add 'Generate All Reports' button that calls POST /api/reports/generate with SSE streaming",
+      "Show live streaming progress: 'Generating Emma's report... ✓' list",
+      "Each report card has 'Edit' (textarea to modify narrative) and 'Send to Parent' buttons",
+      "Add 'Send All' bulk action for generated reports"
+    ],
+    "passes": false
+  },
+  {
+    "category": "frontend",
+    "description": "Build Alerts Feed page",
+    "steps": [
+      "Create src/pages/Alerts.tsx",
+      "Fetch alerts from GET /api/alerts",
+      "Create alerts-feed.tsx: grouped by severity (Critical / Warnings / Info)",
+      "Create alert-item.tsx: severity icon + colored left border, title, body, timestamp, action button",
+      "Action button calls alert-specific endpoint and resolves the alert",
+      "Add 'Resolve' button on each alert to dismiss it",
+      "Add filter tabs: All / Critical / Warnings / Info / Resolved",
+      "Show empty state with checkmark when no active alerts"
+    ],
+    "passes": false
+  },
+  {
+    "category": "frontend",
+    "description": "Create API client module",
+    "steps": [
+      "Create src/lib/api.ts with typed fetch wrapper functions",
+      "Add getDashboard(), getComplianceStaff(), getComplianceReport()",
+      "Add getRatioStatus(), reportCallout(staffId, date)",
+      "Add getTodaysReports(), generateReports(childIds), sendReport(reportId)",
+      "Add getAlerts(filters), resolveAlert(alertId)",
+      "Add runComplianceAudit() that returns an EventSource for SSE streaming",
+      "All functions use VITE_API_URL env var (default: http://localhost:8000)"
+    ],
+    "passes": false
+  },
+  {
+    "category": "styling",
+    "description": "Polish UI with dark theme, animations, and responsiveness",
+    "steps": [
+      "Ensure all pages use slate-900 background with slate-800 card backgrounds",
+      "Add framer-motion entrance animations (fade + slide up) for cards and tables",
+      "Add hover states on all interactive cards (slate-700 on hover)",
+      "Add smooth transitions for status badge color changes",
+      "Ensure consistent spacing: p-6 cards, gap-4 grids",
+      "Make sidebar collapsible on mobile screens",
+      "Add loading skeleton components that match final layout",
+      "Test on 1280px, 1440px, and 768px widths"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "End-to-end demo flow test",
+    "steps": [
+      "Reset database with POST /api/seed",
+      "Verify Dashboard shows health score, enrollment stats, and top alerts",
+      "Verify Compliance page shows Maria's CPR expiring in 23 days as warning",
+      "Verify James's expired continuing education shows as critical",
+      "Run compliance audit and verify new alerts are generated",
+      "Verify Ratio Monitor shows Toddler Room B as 'watch' status",
+      "Trigger a staff callout and verify substitute suggestions appear",
+      "Go to Reports and click 'Generate All Reports'",
+      "Verify SSE streaming shows progress for each child",
+      "Verify generated narratives are warm and personalized",
+      "Send a report and verify sent_at timestamp updates",
+      "Verify Alerts page shows all alerts grouped by severity",
+      "Resolve an alert and verify it moves to resolved state"
+    ],
+    "passes": false
+  },
+  {
+    "category": "testing",
+    "description": "Demo preparation",
+    "steps": [
+      "Verify all 5 nav pages load without console errors",
+      "Test on Chrome and Safari",
+      "Verify SSE streaming for compliance audit and report generation work smoothly",
+      "Prepare demo script: start at Dashboard, show alerts, walk through Compliance, demonstrate Ratio callout flow, generate parent reports live",
+      "Verify database resets cleanly with /api/seed",
+      "Confirm health score calculation produces 87/100 with demo data (Maria warning = not critical, ratio watch = not violation)"
+    ],
+    "passes": false
+  }
+]
+```
+
+---
+
+## Agent Instructions
+
+1. Read `activity.md` first to understand current state
+2. Find next task with `"passes": false`
+3. Complete all steps for that task
+4. Update task to `"passes": true`
+5. Log completion in `activity.md`
+6. Repeat until all tasks pass
+
+**Important:** Only modify the `passes` field. Do not remove or rewrite tasks.
+
+---
+
+## Success Criteria
+
+1. **Dashboard loads** with real data from database — health score, enrollment, alerts, staff status
+2. **Compliance page** shows all staff with color-coded certification status
+3. **Audit agent** runs Claude and generates/saves alerts correctly
+4. **Ratio monitor** shows live room status with correct compliance calculation
+5. **Callout flow** identifies substitute and generates draft message
+6. **Report generator** uses Claude to write personalized per-child narratives
+7. **SSE streaming** works for both audit and report generation — progress visible in UI
+8. **Alerts feed** shows all agent-generated alerts grouped by severity with resolve actions
+9. **Demo scenario** plays out cleanly: Maria's warning, James's critical, Toddler Room B watch, and Thompson family re-enrollment alert all visible on first load
+10. **Dark theme** is consistent and polished across all 5 pages
+
+---
+
+## Demo Flow (Pitch to Director)
+
+1. **Open Dashboard** — "Here's your center at a glance. Your health score is 87 — two things need attention today."
+2. **Point to alerts** — "Maria's CPR expires in 23 days. One click sends her a reminder. You didn't have to remember that — the system caught it."
+3. **Go to Compliance** — "Every certification, every staff member, color-coded. Before your next inspection, hit 'Export Report' and you hand the inspector a clean document in 30 seconds."
+4. **Go to Ratios** — "Your Toddler Room is one call-out away from a ratio violation. Right now, at 10am, you know that. If someone calls in sick at 6am, the system finds your best available sub and drafts the text for you."
+5. **Go to Reports** — "Hit 'Generate All.' Watch it write personalized daily updates for every child — Emma's butterfly painting, Liam's great nap — all from your existing check-in and meal data. Parents get this every day, zero extra work for teachers."
+6. **Close** — "Brightwheel tells you what happened. This tells you what to do before it becomes a problem. That's the difference."
